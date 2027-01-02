@@ -1,0 +1,506 @@
+/* 모두닷 QR 툴 — 순수 함수 코어
+ * QR 페이로드 생성(URL/텍스트, Wi-Fi, vCard 3.0, mailto/tel/SMS), 이스케이프,
+ * 색 대비 계산, 파일명 정리, QR 인코더(qrcode-generator, MIT) 래퍼.
+ * 서버 통신·저장소 API를 사용하지 않습니다.
+ */
+(function (global) {
+  'use strict';
+
+  var hasOwn = Object.prototype.hasOwnProperty;
+
+  function makeResult(ok, extra) {
+    var r = { ok: ok };
+    if (extra) {
+      for (var k in extra) {
+        if (hasOwn.call(extra, k)) r[k] = extra[k];
+      }
+    }
+    return r;
+  }
+
+  function fail(code, message) {
+    return makeResult(false, { code: code, message: message });
+  }
+
+  function succeed(payload, extra) {
+    var data = { payload: payload };
+    if (extra) {
+      for (var k in extra) {
+        if (hasOwn.call(extra, k)) data[k] = extra[k];
+      }
+    }
+    return makeResult(true, data);
+  }
+
+  function str(value) {
+    return value == null ? '' : String(value);
+  }
+
+  /* ---------- 공통 ---------- */
+
+  function cleanLine(value) {
+    return str(value).replace(/[\r\n\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function byteLength(text) {
+    if (typeof TextEncoder !== 'undefined') {
+      return new TextEncoder().encode(str(text)).length;
+    }
+    // TextEncoder가 없는 아주 오래된 환경을 위한 UTF-8 바이트 수 계산
+    var s = str(text);
+    var n = 0;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.codePointAt(i);
+      if (c > 0xffff) i++;
+      n += c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
+    }
+    return n;
+  }
+
+  /* ---------- URL / 텍스트 ---------- */
+
+  var URL_LIKE_RE = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}(?::\d{1,5})?(?:[\/?#]\S*)?$/i;
+  var SCHEME_RE = /^[a-z][a-z0-9+.-]*:/i;
+
+  function looksLikeBareUrl(text) {
+    var s = cleanLine(text);
+    if (!s || /\s/.test(s)) return false;
+    if (SCHEME_RE.test(s)) return false;
+    return URL_LIKE_RE.test(s);
+  }
+
+  function autoHttps(text) {
+    var s = cleanLine(text);
+    if (!s) return '';
+    if (looksLikeBareUrl(s)) return 'https://' + s;
+    return s;
+  }
+
+  function isUrlLike(text) {
+    var s = cleanLine(text);
+    if (!s) return false;
+    if (/^https?:\/\//i.test(s) && !/\s/.test(s)) return true;
+    return looksLikeBareUrl(s);
+  }
+
+  /* URL·텍스트 탭 경고 — 생성을 막지 않고(QR은 일반 텍스트도 허용) 불완전·위험 URL만 알린다 */
+  function analyzeUrlTextWarnings(payload) {
+    var warnings = [];
+    var s = cleanLine(payload);
+    if (!s) return warnings;
+    if (/^(?:javascript|data|vbscript|file):/i.test(s)) {
+      warnings.push({
+        code: 'dangerous_scheme', level: 'danger',
+        message: '⚠️ javascript:·data: 같은 위험한 주소 형식입니다. 기기에서 실행되지 않고 글자 그대로 저장되지만, 링크로 쓰기에는 안전하지 않습니다.'
+      });
+      return warnings;
+    }
+    if (/^https?:\/\//i.test(s)) {
+      var rest = s.replace(/^https?:\/\//i, '');
+      if (!rest || /^[\/?#]/.test(rest)) {
+        warnings.push({
+          code: 'incomplete_url', level: 'warn',
+          message: '⚠️ 주소가 불완전해 보입니다. https://example.com처럼 도메인까지 입력해 주세요.'
+        });
+      } else if (/\s/.test(s)) {
+        warnings.push({
+          code: 'url_space', level: 'warn',
+          message: '⚠️ 주소에 공백이 들어 있습니다. 공백이 있는 주소는 일부 스캐너나 브라우저에서 열지 못할 수 있습니다.'
+        });
+      }
+    }
+    return warnings;
+  }
+
+  function buildTextPayload(text, options) {
+    var raw = str(text).replace(/\r\n?/g, '\n').trim();
+    if (!raw) return fail('empty', '링크(URL)나 텍스트를 입력해 주세요.');
+    var payload = raw;
+    if (options && options.autoHttps) {
+      payload = autoHttps(raw);
+    }
+    return succeed(payload, {
+      kind: isUrlLike(payload) ? 'url' : 'text',
+      warnings: analyzeUrlTextWarnings(payload)
+    });
+  }
+
+  /* ---------- Wi-Fi (WIFI:T:...;S:...;P:...;H:true;;) ---------- */
+
+  /* ZXing Wi-Fi QR 규격: \, ;, ,, :, " 는 역슬래시로 이스케이프 */
+  function escapeWifi(value) {
+    return str(value).replace(/([\\;,":])/g, '\\$1');
+  }
+
+  var WIFI_SECURITY = { WPA: 'WPA', WEP: 'WEP', nopass: 'nopass' };
+
+  function normalizeWifiSecurity(value) {
+    var v = str(value);
+    if (v === 'WEP' || v === 'wep') return 'WEP';
+    if (v === 'nopass' || v === 'none' || v === '') return 'nopass';
+    return 'WPA';
+  }
+
+  function buildWifiPayload(options) {
+    var o = options || {};
+    var ssid = str(o.ssid);
+    if (!ssid.trim()) return fail('empty', '네트워크 이름(SSID)을 입력해 주세요.');
+    var security = normalizeWifiSecurity(o.security);
+    var hidden = !!o.hidden;
+    var payload = 'WIFI:T:' + WIFI_SECURITY[security] + ';S:' + escapeWifi(ssid) + ';';
+    if (security !== 'nopass') {
+      payload += 'P:' + escapeWifi(str(o.password)) + ';';
+    }
+    if (hidden) payload += 'H:true;';
+    payload += ';';
+    return succeed(payload, { kind: 'wifi', security: security, hidden: hidden });
+  }
+
+  /* ---------- vCard 3.0 ---------- */
+
+  /* RFC 2426 text 값: 백슬래시 → \\, 줄바꿈 → \n, 세미콜론 → \;, 쉼표 → \, */
+  function escapeVCardText(value) {
+    return str(value)
+      .replace(/\\/g, '\\\\')
+      .replace(/\r\n|\r|\n/g, '\\n')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,');
+  }
+
+  function utf8BytesOfChar(ch) {
+    if (typeof TextEncoder !== 'undefined') {
+      return new TextEncoder().encode(ch).length;
+    }
+    var c = ch.codePointAt(0);
+    return c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
+  }
+
+  /* vCard 3.0: 한 줄은 75옥텟(UTF-8)을 넘지 않도록 접고, 이어지는 줄은 공백으로 시작 */
+  function foldVCardLine(line) {
+    var s = str(line);
+    var encoder = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+    var totalBytes = encoder ? encoder.encode(s).length : byteLength(s);
+    if (totalBytes <= 75) return s;
+    var out = [];
+    var cur = '';
+    var curBytes = 0;
+    var limit = 75;
+    for (var i = 0; i < s.length;) {
+      var cp = s.codePointAt(i);
+      var ch = String.fromCodePoint(cp);
+      i += ch.length;
+      var b = encoder ? encoder.encode(ch).length : utf8BytesOfChar(ch);
+      if (curBytes + b > limit && cur !== '') {
+        out.push(cur);
+        cur = ' ' + ch;
+        curBytes = 1 + b;
+      } else {
+        cur += ch;
+        curBytes += b;
+      }
+    }
+    if (cur !== '') out.push(cur);
+    return out.join('\r\n');
+  }
+
+  function normalizeUrl(value) {
+    var s = cleanLine(value);
+    if (!s) return '';
+    if (/^[a-z][a-z0-9+.-]*:/i.test(s)) return s;
+    if (looksLikeBareUrl(s)) return 'https://' + s;
+    return s;
+  }
+
+  function normalizePhone(value) {
+    var s = cleanLine(value).replace(/[^\d+]/g, '');
+    s = s.replace(/^\+{2,}/, '+').replace(/(?!^)\+/g, '');
+    return s;
+  }
+
+  /* 메일 주소 검증 — mailto: 쿼리 구분자(?·#·& 등)나 공백이 섞인 주소(a?b@x.com)를 거부한다 */
+  function isEmailLike(value) {
+    var s = cleanLine(value);
+    return /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9](?:[A-Za-z0-9\-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9\-]*[A-Za-z0-9])?)+$/.test(s);
+  }
+
+  function buildVCard(data) {
+    var d = data || {};
+    var name = cleanLine(d.name);
+    if (!name) return fail('empty', '이름을 입력해 주세요.');
+    var tel = cleanLine(d.tel);
+    var email = cleanLine(d.email);
+    if (email && !isEmailLike(email)) {
+      return fail('invalid', '이메일 주소 형식을 확인해 주세요.');
+    }
+    var lines = ['BEGIN:VCARD', 'VERSION:3.0'];
+    lines.push('N:;' + escapeVCardText(name) + ';;;');
+    lines.push('FN:' + escapeVCardText(name));
+    var org = cleanLine(d.org);
+    if (org) lines.push('ORG:' + escapeVCardText(org));
+    var title = cleanLine(d.title);
+    if (title) lines.push('TITLE:' + escapeVCardText(title));
+    if (tel) lines.push('TEL;TYPE=CELL:' + tel);
+    if (email) lines.push('EMAIL;TYPE=INTERNET:' + email);
+    var url = normalizeUrl(d.url);
+    if (url) lines.push('URL:' + url);
+    lines.push('END:VCARD');
+    var folded = [];
+    for (var i = 0; i < lines.length; i++) folded.push(foldVCardLine(lines[i]));
+    return succeed(folded.join('\r\n') + '\r\n', { kind: 'vcard' });
+  }
+
+  /* ---------- 이메일 / 전화 / SMS ---------- */
+
+  function encodeQueryComponent(value) {
+    return encodeURIComponent(str(value)).replace(/[!'()*]/g, function (c) {
+      return '%' + c.charCodeAt(0).toString(16).toUpperCase();
+    });
+  }
+
+  function buildEmailPayload(data) {
+    var d = data || {};
+    var to = cleanLine(d.to);
+    if (!to) return fail('empty', '받는 사람 이메일을 입력해 주세요.');
+    if (!isEmailLike(to)) return fail('invalid', '이메일 주소 형식을 확인해 주세요.');
+    var query = [];
+    var subject = str(d.subject).replace(/\r\n?/g, '\n').trim();
+    if (subject) query.push('subject=' + encodeQueryComponent(subject));
+    var body = str(d.body).replace(/\r\n?/g, '\n');
+    if (body.trim()) query.push('body=' + encodeQueryComponent(body));
+    return succeed('mailto:' + to + (query.length ? '?' + query.join('&') : ''), { kind: 'email' });
+  }
+
+  function buildTelPayload(data) {
+    var d = data || {};
+    var phone = normalizePhone(d.phone);
+    if (!phone) return fail('empty', '전화번호를 입력해 주세요.');
+    if (phone.replace(/\D/g, '').length < 3) return fail('invalid', '전화번호를 확인해 주세요.');
+    return succeed('tel:' + phone, { kind: 'tel' });
+  }
+
+  function buildSmsPayload(data) {
+    var d = data || {};
+    var phone = normalizePhone(d.phone);
+    if (!phone) return fail('empty', '받는 전화번호를 입력해 주세요.');
+    if (phone.replace(/\D/g, '').length < 3) return fail('invalid', '전화번호를 확인해 주세요.');
+    var message = str(d.message).replace(/\r\n?/g, '\n').trim();
+    return succeed('SMSTO:' + phone + ':' + message, { kind: 'sms' });
+  }
+
+  /* ---------- 색 대비 ---------- */
+
+  function parseHexColor(hex) {
+    var s = str(hex).trim().replace(/^#/, '');
+    if (/^[0-9a-f]{3}$/i.test(s)) {
+      s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2];
+    }
+    if (!/^[0-9a-f]{6}$/i.test(s)) return null;
+    return {
+      r: parseInt(s.slice(0, 2), 16),
+      g: parseInt(s.slice(2, 4), 16),
+      b: parseInt(s.slice(4, 6), 16)
+    };
+  }
+
+  function channelLuminance(v) {
+    var s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  }
+
+  function relativeLuminance(rgb) {
+    return 0.2126 * channelLuminance(rgb.r) + 0.7152 * channelLuminance(rgb.g) + 0.0722 * channelLuminance(rgb.b);
+  }
+
+  function contrastRatio(fg, bg) {
+    var a = parseHexColor(fg);
+    var b = parseHexColor(bg);
+    if (!a || !b) return 0;
+    var la = relativeLuminance(a);
+    var lb = relativeLuminance(b);
+    var hi = Math.max(la, lb);
+    var lo = Math.min(la, lb);
+    return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
+  }
+
+  function analyzeColors(fg, bg) {
+    var a = parseHexColor(fg);
+    var b = parseHexColor(bg);
+    var ratio = contrastRatio(fg, bg);
+    var inverted = false;
+    if (a && b) inverted = relativeLuminance(a) > relativeLuminance(b);
+    var level = 'ok';
+    var problems = [];
+    if (!a || !b) {
+      level = 'danger';
+      problems.push({ code: 'invalid_color', level: 'danger', message: '색상 값은 #000000 형식의 16진수로 입력해 주세요.' });
+    } else {
+      if (ratio < 3) {
+        level = 'danger';
+        problems.push({
+          code: 'low_contrast',
+          level: 'danger',
+          message: '⚠️ 전경색과 배경색의 대비가 너무 낮습니다(대비 ' + ratio.toFixed(2) + ':1). 스캐너가 QR 코드를 인식하지 못할 수 있으니 4.5:1 이상으로 바꿔 주세요.'
+        });
+      } else if (ratio < 4.5) {
+        level = 'warn';
+        problems.push({
+          code: 'mid_contrast',
+          level: 'warn',
+          message: '⚠️ 전경색과 배경색의 대비가 낮은 편입니다(대비 ' + ratio.toFixed(2) + ':1). 4.5:1 이상을 권장하며, 인식이 안 될 수 있습니다.'
+        });
+      }
+      if (inverted) {
+        level = level === 'danger' ? 'danger' : 'warn';
+        problems.push({
+          code: 'inverted',
+          level: 'warn',
+          message: '⚠️ 전경색이 배경색보다 밝은 반전 색상입니다. 최신 카메라 앱은 대부분 읽지만 일부 구형 스캐너나 인쇄물에서는 인식되지 않을 수 있습니다.'
+        });
+      }
+    }
+    return { contrast: ratio, inverted: inverted, level: level, problems: problems };
+  }
+
+  function quietZoneWarning(quiet) {
+    var q = Number(quiet);
+    if (!isFinite(q) || q >= 4) return null;
+    return {
+      code: 'quiet_zone',
+      level: 'warn',
+      message: q <= 0
+        ? '⚠️ 여백(Quiet zone)이 0칸이면 QR 주위의 빈 공간이 없어 인식률이 크게 떨어집니다. 4칸 이상을 권장합니다.'
+        : '⚠️ 여백(Quiet zone)이 ' + q + '칸입니다. QR 표준은 4칸 이상의 여백을 권장합니다.'
+    };
+  }
+
+  /* ---------- 파일명 ---------- */
+
+  function sanitizeFilename(name, fallback) {
+    var out = str(name)
+      .replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
+      .replace(/[\/\\<>:"|?*]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/^\.+/, '')
+      .replace(/[.\- ]+$/g, '');
+    if (out.length > 80) out = out.slice(0, 80);
+    out = out.replace(/[.\- ]+$/g, '');
+    return out || str(fallback) || 'qr-code';
+  }
+
+  function buildDownloadName(kind, ext, size, extra) {
+    var k = sanitizeFilename(kind || 'qr', 'qr').toLowerCase();
+    var suffix = extra ? '-' + sanitizeFilename(extra, '').slice(0, 40) : '';
+    var sizePart = size ? '-' + String(parseInt(size, 10) || 0) + 'px' : '';
+    return 'qr-' + k + suffix + sizePart + '.' + sanitizeFilename(ext || 'png', 'png').toLowerCase();
+  }
+
+  function buildCardFilename(ssid) {
+    var safe = sanitizeFilename(ssid, 'network');
+    if (safe.length > 40) safe = safe.slice(0, 40);
+    return 'wifi-card-' + safe + '.png';
+  }
+
+  /* ---------- QR 인코더 (qrcode-generator 래퍼) ---------- */
+
+  var MAX_BYTE_CAPACITY = { L: 2953, M: 2331, Q: 1663, H: 1273 };
+  var ECC_LEVELS = ['L', 'M', 'Q', 'H'];
+
+  function normalizeEcc(ecc) {
+    var e = str(ecc).toUpperCase();
+    return ECC_LEVELS.indexOf(e) >= 0 ? e : 'M';
+  }
+
+  /* ISO/IEC 18004 바이트 모드(UTF-8), 버전 1~40 자동 선택, 외부 CDN 없음 */
+  function encodeQR(text, ecc) {
+    var content = str(text);
+    if (!content) return fail('empty', 'QR 코드로 만들 내용이 없습니다.');
+    if (typeof global.qrcode !== 'function') {
+      return fail('encoder', 'QR 인코더를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.');
+    }
+    var level = normalizeEcc(ecc);
+    var bytes = byteLength(content);
+    if (bytes > MAX_BYTE_CAPACITY[level]) {
+      return fail('overflow', '내용이 너무 깁니다(' + bytes + '바이트). 오류 복원 ' + level + '의 최대 용량은 ' + MAX_BYTE_CAPACITY[level] + '바이트입니다. 내용을 줄이거나 오류 복원 수준을 낮춰 보세요.');
+    }
+    try {
+      // qrcode-generator의 기본 stringToBytes는 1바이트 절단이므로 UTF-8 변환기로 바꿉니다.
+      if (global.qrcode.stringToBytesFuncs && global.qrcode.stringToBytesFuncs['UTF-8']) {
+        global.qrcode.stringToBytes = global.qrcode.stringToBytesFuncs['UTF-8'];
+      }
+      var qr = global.qrcode(0, level);
+      qr.addData(content, 'Byte');
+      qr.make();
+      var count = qr.getModuleCount();
+      var modules = [];
+      for (var r = 0; r < count; r++) {
+        var row = new Array(count);
+        for (var c = 0; c < count; c++) {
+          row[c] = qr.isDark(r, c) ? 1 : 0;
+        }
+        modules.push(row);
+      }
+      return succeed(content, {
+        kind: 'qr',
+        ecc: level,
+        count: count,
+        version: (count - 17) / 4,
+        modules: modules,
+        bytes: bytes
+      });
+    } catch (err) {
+      var msg = err && err.message ? String(err.message) : String(err);
+      if (/overflow|too long|illegal/i.test(msg)) {
+        return fail('overflow', '내용이 너무 길어 QR 코드로 만들 수 없습니다. 내용을 줄이거나 오류 복원 수준을 낮춰 보세요.');
+      }
+      return fail('encode', 'QR 코드를 만드는 중 문제가 생겼습니다. 입력 내용을 확인해 주세요.');
+    }
+  }
+
+  function maxBytesFor(ecc) {
+    return MAX_BYTE_CAPACITY[normalizeEcc(ecc)];
+  }
+
+  /* 요청한 픽셀 크기 이하에서 모듈이 흐려지지 않는 정수 픽셀 배율 선택 */
+  function computePixelLayout(count, quiet, requestedSize) {
+    var q = Math.max(0, parseInt(quiet, 10) || 0);
+    var total = count + q * 2;
+    var req = Math.max(32, parseInt(requestedSize, 10) || 512);
+    var cell = Math.max(1, Math.floor(req / total));
+    var size = cell * total;
+    return { total: total, quiet: q, cell: cell, size: size, requested: req };
+  }
+
+  global.QRCore = {
+    cleanLine: cleanLine,
+    byteLength: byteLength,
+    looksLikeBareUrl: looksLikeBareUrl,
+    autoHttps: autoHttps,
+    isUrlLike: isUrlLike,
+    analyzeUrlTextWarnings: analyzeUrlTextWarnings,
+    buildTextPayload: buildTextPayload,
+    escapeWifi: escapeWifi,
+    normalizeWifiSecurity: normalizeWifiSecurity,
+    buildWifiPayload: buildWifiPayload,
+    escapeVCardText: escapeVCardText,
+    foldVCardLine: foldVCardLine,
+    normalizeUrl: normalizeUrl,
+    normalizePhone: normalizePhone,
+    isEmailLike: isEmailLike,
+    buildVCard: buildVCard,
+    buildEmailPayload: buildEmailPayload,
+    buildTelPayload: buildTelPayload,
+    buildSmsPayload: buildSmsPayload,
+    parseHexColor: parseHexColor,
+    relativeLuminance: relativeLuminance,
+    contrastRatio: contrastRatio,
+    analyzeColors: analyzeColors,
+    quietZoneWarning: quietZoneWarning,
+    sanitizeFilename: sanitizeFilename,
+    buildDownloadName: buildDownloadName,
+    buildCardFilename: buildCardFilename,
+    encodeQR: encodeQR,
+    maxBytesFor: maxBytesFor,
+    computePixelLayout: computePixelLayout,
+    ECC_LEVELS: ECC_LEVELS
+  };
+})(typeof window !== 'undefined' ? window : this);

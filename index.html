@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.google.co.kr https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://*.gstatic.com https://static.cloudflareinsights.com https://fundingchoicesmessages.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.google.co.kr https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://*.gstatic.com; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.googleadservices.com https://*.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>무료 QR 코드 생성기 — WiFi QR 코드 만들기·URL·명함(vCard) (서버 전송 없음) | 모두닷</title>
+<meta name="description" content="WiFi QR 코드·링크·명함(vCard 3.0)·이메일·전화·SMS QR 코드를 서버 전송 없이 브라우저 안에서만 만드는 무료 QR 코드 생성기. 256~2048px PNG·SVG 저장, 이미지 복사, 1200×1600 Wi-Fi 안내 카드 PNG까지.">
+<meta name="keywords" content="무료 QR 코드 생성기, WiFi QR 코드 만들기, 와이파이 QR 코드 인쇄, QR 코드 생성기, QR 코드 만들기, WiFi QR 코드, 와이파이 QR, 명함 QR, vCard QR, 연락처 QR, URL QR, 무료 QR 생성, 오프라인 QR, SVG QR, 고해상도 QR">
+<meta name="robots" content="index, follow">
+<meta name="naver-site-verification" content="33fa59e17a9791de492ad9c166c146cffca9babb" />
+<meta name="theme-color" content="#0b2545">
+<meta name="author" content="모두닷">
+<link rel="canonical" href="https://qrtool.modudot.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="모두닷">
+<meta property="og:title" content="무료 QR 코드 생성기 — WiFi QR 코드 만들기·URL·명함(vCard) (서버 전송 없음) | 모두닷">
+<meta property="og:description" content="WiFi QR 코드·링크·명함(vCard 3.0)·이메일·전화·SMS QR 코드를 서버 전송 없이 브라우저 안에서만 만드는 무료 QR 코드 생성기. 256~2048px PNG·SVG 저장, 이미지 복사, 1200×1600 Wi-Fi 안내 카드 PNG까지.">
+<meta property="og:url" content="https://qrtool.modudot.com/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="무료 QR 코드 생성기 — WiFi QR 코드 만들기·URL·명함(vCard) (서버 전송 없음) | 모두닷">
+<meta name="twitter:description" content="WiFi QR 코드·링크·명함(vCard 3.0)·이메일·전화·SMS QR 코드를 서버 전송 없이 브라우저 안에서만 만드는 무료 QR 코드 생성기. 256~2048px PNG·SVG 저장, 이미지 복사, 1200×1600 Wi-Fi 안내 카드 PNG까지.">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="stylesheet" href="./styles.css?v=17">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3354868182171200" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://qrtool.modudot.com/#app",
+      "name": "QR 코드 생성기 — 모두닷 QR 툴",
+      "url": "https://qrtool.modudot.com/",
+      "description": "WiFi QR 코드·URL·명함(vCard 3.0)·이메일·전화·SMS QR 코드를 서버 전송 없이 브라우저 안에서만 만들고 256~2048px PNG·SVG·1200×1600 Wi-Fi 안내 카드로 저장하는 무료 도구",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any (웹 브라우저)",
+      "inLanguage": "ko-KR",
+      "browserRequirements": "JavaScript, HTML Canvas",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+      "featureList": [
+        "URL·텍스트 QR — 버전 1~40 자동 확장, UTF-8 바이트 모드",
+        "Wi-Fi 카드 QR — WPA/WPA2/WPA3·WEP·개방, 숨김 네트워크, 1200×1600 안내 카드 PNG",
+        "명함(vCard 3.0) QR — 이름·회사·직함·전화·이메일·웹사이트",
+        "이메일(mailto:)·전화(tel:)·문자(SMSTO:) 바로 걸기 QR",
+        "256·512·1024·2048px PNG, SVG 벡터, 클립보드 이미지 복사",
+        "여백·오류 복원 L/M/Q/H·전경/배경색 선택과 저대비 경고"
+      ],
+      "isPartOf": { "@type": "WebSite", "@id": "https://modudot.com/#website", "name": "모두닷", "alternateName": ["modudot", "modudot.com"], "url": "https://modudot.com/" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://qrtool.modudot.com/#website",
+      "url": "https://qrtool.modudot.com/",
+      "name": "모두닷 QR 툴",
+      "inLanguage": "ko-KR",
+      "publisher": { "@type": "Organization", "@id": "https://modudot.com/#organization", "name": "모두닷", "alternateName": ["modudot", "modudot.com"], "url": "https://modudot.com/" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://qrtool.modudot.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "입력한 Wi-Fi 비밀번호나 연락처가 서버로 전송되나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "아니요. 이 도구는 QR 코드 생성과 이미지 저장을 모두 이용자의 브라우저 안에서 처리합니다. 네트워크 이름(SSID)·비밀번호·명함 정보·이메일·전화번호는 기기 메모리에서만 쓰이고 서버로 전송되거나 저장되지 않습니다. 페이지에 표시되는 광고(Google AdSense)만 별도의 외부 스크립트를 사용합니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "어떤 종류의 QR 코드를 만들 수 있나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "URL과 일반 텍스트, Wi-Fi 접속 카드, 명함(vCard 3.0), 이메일·전화·문자(SMS) 바로 걸기 링크 네 가지 유형을 지원합니다. 특히 Wi-Fi는 1200×1600px 고해상도 안내 카드 PNG로도 저장할 수 있어 가게나 집에 붙여 두기 좋습니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "Wi-Fi QR 코드는 어떻게 스캔하나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "아이폰은 기본 카메라 앱, 안드로이드는 카메라 앱이나 빠른 설정의 Wi-Fi 스캔 기능으로 QR을 비추면 접속 안내가 나타납니다. 이 도구는 WIFI:T:WPA;S:네트워크명;P:비밀번호;; 형식의 표준 문자열을 만들며, 숨김 네트워크는 H:true를 추가하고 세미콜론·콜론·쉼표·역슬래시·큰따옴표는 표준에 따라 역슬래시로 이스케이프합니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "QR 코드가 인식되지 않을 때는 어떻게 하나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "여백(Quiet zone)은 4칸 이상, 전경색과 배경색의 명도 대비는 4.5:1 이상을 권장합니다. 대비가 낮으면 화면에 경고가 표시되고, 전경색이 배경색보다 밝은 반전 색상은 일부 구형 스캐너에서 읽히지 않을 수 있습니다. 인쇄할 때는 모서리가 흐려지지 않도록 충분한 크기로 출력하고, 붙이기 전에 휴대폰 카메라로 한 번 스캔해 확인해 주세요." }
+        },
+        {
+          "@type": "Question",
+          "name": "PNG와 SVG 중 무엇을 골라야 하나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "인쇄물·명함·포스터처럼 확대해도 깨지지 않아야 하면 SVG 벡터 파일을, 카카오톡·문서·슬라이드에 바로 붙이려면 PNG를 고르세요. PNG는 256·512·1024·2048px 중 고를 수 있으며 모듈 경계가 흐려지지 않도록 정수 픽셀 배율로 그립니다. 실제 출력 크기는 미리보기 아래에 픽셀 단위로 표시됩니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "긴 URL도 QR 코드로 만들 수 있나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "네. 내용이 길어지면 QR 버전이 1부터 40까지 자동으로 커집니다. 다만 버전 40의 바이트 모드 최대 용량은 오류 복원 L 2,953바이트, M 2,331바이트, Q 1,663바이트, H 1,273바이트이므로 이를 넘으면 안내와 함께 생성을 멈춥니다. 아주 긴 주소는 URL 단축 서비스를 거치면 더 작고 인식하기 쉬운 QR 코드가 됩니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "명함(vCard) QR 코드를 스캔하면 어떻게 되나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "표준 vCard 3.0 형식으로 이름(N·FN), 회사(ORG), 직함(TITLE), 전화(TEL), 이메일(EMAIL), 웹사이트(URL)를 담습니다. 아이폰·안드로이드 기본 카메라나 연락처 앱으로 스캔하면 연락처 추가 화면이 열립니다. 줄바꿈은 CRLF로 통일하고 75바이트마다 줄을 접으며, 쉼표와 세미콜론은 표준에 맞게 이스케이프합니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "오류 복원 수준 L·M·Q·H는 무엇인가요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "QR 코드가 일부 가려지거나 긁혀도 얼마나 복원할 수 있는지를 정합니다. L은 약 7%, M은 15%, Q는 25%, H는 30%까지 복원합니다. 수준이 높을수록 같은 내용에 더 큰 버전(더 많은 모듈)이 필요합니다. 화면 표시용은 M, 인쇄물이나 로고를 겹칠 때는 Q·H를 권장합니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "인터넷이 끊긴 상태나 휴대폰에서도 사용할 수 있나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "QR 인코더(qrcode-generator, MIT 라이선스)를 사이트 안에 함께 넣어 두어 외부 CDN에 의존하지 않습니다. 페이지가 이미 열려 있다면 인터넷 연결이 불안정해도 QR 생성과 저장은 계속 동작합니다. 휴대폰 브라우저에서도 반응형 화면으로 사용할 수 있으며, 페이지 첫 접속과 광고 표시에만 인터넷 연결이 필요합니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "만든 QR 코드를 상업적으로 사용해도 되나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "네. QR 코드 자체는 DENSO WAVE의 등록 상표이지만 코드 생성과 사용은 자유롭게 할 수 있습니다. 다만 QR에 담은 링크·Wi-Fi 비밀번호·연락처의 내용과 사용 권한은 이용자에게 있습니다. 공개된 장소에 Wi-Fi 비밀번호 카드를 붙일 때는 네트워크 보안을 함께 고려해 주세요." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 바로가기</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="https://modudot.com/" aria-label="모두닷 홈">
+      <span class="brand-mark" aria-hidden="true">m</span>
+      <span class="brand-text">모두닷</span>
+    </a>
+    <nav class="site-nav" aria-label="주요 메뉴">
+      <a class="pwa-install-btn" href="https://modudot.com/install" aria-label="모두닷 앱 설치 안내"><svg class="pwa-install-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg><span class="pwa-install-text">설치</span></a>
+      <details class="nav-tools">
+        <summary>전체 도구 <span class="nav-caret" aria-hidden="true">▾</span></summary>
+        <div class="nav-menu nav-menu-tools" id="modudot-menu-life">
+          <div class="modudot-menu-group" role="group" aria-labelledby="modudot-cat-life">
+            <span class="modudot-menu-title" id="modudot-cat-life">💰 생활·금융</span>
+            <a href="https://calculator.modudot.com/">생활·금융 계산기</a>
+            <a href="https://doccheck.modudot.com/">계약·서류 점검</a>
+            <a href="https://exchange.modudot.com/">오늘 환율</a>
+          </div>
+          <div class="modudot-menu-group" role="group" aria-labelledby="modudot-cat-doc">
+            <span class="modudot-menu-title" id="modudot-cat-doc">📁 문서·이미지</span>
+            <a href="https://imagetool.modudot.com/">이미지 편집기</a>
+            <a href="https://pdftool.modudot.com/">PDF 생성·편집기</a>
+            <a href="https://sheettool.modudot.com/">엑셀·CSV 변환기</a>
+          </div>
+          <div class="modudot-menu-group" role="group" aria-labelledby="modudot-cat-biz">
+            <span class="modudot-menu-title" id="modudot-cat-biz">💼 비즈니스</span>
+            <a href="https://qrtool.modudot.com/" aria-current="page">QR 생성기</a>
+            <a href="https://seotool.modudot.com/">SEO·마케팅 도구</a>
+            <a href="https://networktool.modudot.com/">네트워크·보안 도구</a>
+          </div>
+        </div>
+      </details>
+      <a class="nav-link" href="./guide-wifi-qr.html">가이드</a>
+      <a class="nav-link" href="https://modudot.com/about">소개</a>
+      <details class="nav-more">
+        <summary>메뉴 <span class="nav-caret" aria-hidden="true">▾</span></summary>
+        <div class="nav-more-menu" id="site-menu">
+          <p class="nav-more-title">페이지</p>
+          <a href="./index.html">QR 코드 생성기 홈</a>
+          <a href="./index.html#tool">QR 코드 만들기</a>
+          <a href="./index.html#guide">사용 가이드</a>
+          <a href="./index.html#faq">자주 묻는 질문</a>
+          <p class="nav-more-title">가이드 · 안내</p>
+          <a href="./guide-wifi-qr.html">Wi-Fi QR 안내 카드 가이드</a>
+          <a href="https://modudot.com/about">소개</a>
+          <a href="./privacy.html">개인정보 처리방침</a>
+          <a href="./terms.html">이용약관</a>
+        </div>
+      </details>
+      <button class="nav-mobile-toggle" type="button" id="navMobileToggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="site-menu"><span aria-hidden="true"></span></button>
+    </nav>
+  </div>
+</header>
+
+
+<section class="hero">
+  <div class="wrap hero-inner">
+    <span class="eyebrow">모두닷 QR 툴</span>
+    <div class="trust-badge" role="note"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> 100% 기기 내부 생성 — 입력한 Wi-Fi 비밀번호·연락처가 서버로 전송되지 않습니다</div>
+    <h1>링크·Wi-Fi·명함을<br class="br-wide"> QR 코드로 바로</h1>
+    <p class="lead">URL·텍스트, Wi-Fi 접속 카드, 명함(vCard), 이메일·전화·SMS 바로 걸기 QR을 브라우저 안에서만 만듭니다. PNG·SVG 저장과 Wi-Fi 안내 카드 이미지까지 한 번에.</p>
+  </div>
+</section>
+
+<main id="main">
+  <div class="wrap"><div class="ad-slot" data-ad-slot="index-top" aria-hidden="true"></div></div>
+  <section class="section tool-section" id="tool" aria-labelledby="tool-title">
+    <div class="wrap">
+      <div class="sel-head">
+        <div>
+          <h2 id="tool-title">QR 코드 만들기</h2>
+          <p>유형을 고르고 내용을 입력하면 바로 QR 코드가 만들어집니다. 입력 내용은 기기 밖으로 나가지 않습니다.</p>
+        </div>
+        <span class="local-chip">서버 전송 없음 · 오프라인 생성</span>
+      </div>
+
+      <div class="tabbar" role="tablist" aria-label="QR 코드 유형">
+        <button type="button" class="tab-btn" id="tab-url" role="tab" aria-selected="true" aria-controls="panel-url" data-tab="url"><svg class="tab-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg> URL / 텍스트</button>
+        <button type="button" class="tab-btn" id="tab-wifi" role="tab" aria-selected="false" aria-controls="panel-wifi" data-tab="wifi" tabindex="-1"><svg class="tab-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 9.2a14.5 14.5 0 0 1 18.8 0"/><path d="M5.6 12.6a10 10 0 0 1 12.8 0"/><path d="M8.6 16a5.6 5.6 0 0 1 6.8 0"/><circle cx="12" cy="19.2" r="1"/></svg> Wi-Fi 카드</button>
+        <button type="button" class="tab-btn" id="tab-vcard" role="tab" aria-selected="false" aria-controls="panel-vcard" data-tab="vcard" tabindex="-1"><svg class="tab-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><circle cx="8.4" cy="11.3" r="1.8"/><path d="M5.7 16.2c.5-1.2 1.5-1.8 2.7-1.8s2.2.6 2.7 1.8M13.6 10.2h4.4M13.6 13.6h3"/></svg> 명함(vCard)</button>
+        <button type="button" class="tab-btn" id="tab-contact" role="tab" aria-selected="false" aria-controls="panel-contact" data-tab="contact" tabindex="-1"><svg class="tab-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.8 7.2 8.2 6 8.2-6"/></svg> 이메일 · 전화 · SMS</button>
+      </div>
+
+      <div class="workspace">
+        <aside class="panel settings-panel" aria-label="QR 코드 내용과 디자인 설정">
+          <div class="tabpanel" id="panel-url" role="tabpanel" aria-labelledby="tab-url">
+            <div class="field-group">
+              <label for="url-text">링크(URL) 또는 텍스트 <span class="req">*</span></label>
+              <textarea id="url-text" rows="4" spellcheck="false" autocomplete="off" placeholder="https://modudot.com/ 또는 원하는 문구"></textarea>
+              <p class="field-hint">긴 주소도 QR 버전이 자동으로 커지며, 한글·이모지도 UTF-8 바이트 모드로 담깁니다.</p>
+            </div>
+            <div class="field-group">
+              <label class="check-row" for="url-auto-https">
+                <input type="checkbox" id="url-auto-https" checked>
+                <span>스킴 없는 주소에 https:// 자동 붙이기<small>예: modudot.com → https://modudot.com</small></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="tabpanel" id="panel-wifi" role="tabpanel" aria-labelledby="tab-wifi" hidden>
+            <div class="field-group">
+              <label for="wifi-ssid">네트워크 이름(SSID) <span class="req">*</span></label>
+              <input type="text" id="wifi-ssid" autocomplete="off" spellcheck="false" placeholder="예: 우리집 Wi-Fi">
+            </div>
+            <div class="field-group">
+              <label for="wifi-password">비밀번호</label>
+              <input type="text" id="wifi-password" autocomplete="off" spellcheck="false" placeholder="Wi-Fi 비밀번호">
+              <p class="field-hint" id="wifi-password-note">표준 WIFI:T:... 형식으로 만들며 특수문자( ; : , \ " )는 자동으로 이스케이프합니다.</p>
+            </div>
+            <div class="field-group">
+              <label for="wifi-security">암호화 방식</label>
+              <select id="wifi-security">
+                <option value="WPA" selected>WPA / WPA2 / WPA3 (권장)</option>
+                <option value="WEP">WEP</option>
+                <option value="nopass">없음 (개방 네트워크)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="check-row" for="wifi-hidden">
+                <input type="checkbox" id="wifi-hidden">
+                <span>숨김 네트워크<small>SSID를 숨긴 네트워크라면 체크 — QR에 H:true를 추가합니다</small></span>
+              </label>
+            </div>
+            <hr class="settings-divider">
+            <h3 class="settings-subtitle">Wi-Fi 안내 카드 문구</h3>
+            <div class="field-group">
+              <label for="wifi-card-title">카드 제목</label>
+              <input type="text" id="wifi-card-title" placeholder="예: Wi-Fi 접속 안내" autocomplete="off">
+              <p class="field-hint">비워 두면 기본 제목 ‘Wi-Fi 접속 안내’로 카드가 만들어집니다.</p>
+            </div>
+            <div class="field-group">
+              <label for="wifi-card-subtitle">카드 부제</label>
+              <input type="text" id="wifi-card-subtitle" placeholder="예: 휴대폰 카메라로 QR을 비춰 주세요" autocomplete="off">
+              <p class="field-hint">비워 두면 부제 없이 만들어집니다.</p>
+            </div>
+          </div>
+
+          <div class="tabpanel" id="panel-vcard" role="tabpanel" aria-labelledby="tab-vcard" hidden>
+            <div class="field-group">
+              <label for="vcard-name">이름 <span class="req">*</span></label>
+              <input type="text" id="vcard-name" autocomplete="off" placeholder="예: 홍길동">
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label for="vcard-org">회사</label>
+                <input type="text" id="vcard-org" autocomplete="off" placeholder="회사명">
+              </div>
+              <div class="field-group">
+                <label for="vcard-title">직함</label>
+                <input type="text" id="vcard-title" autocomplete="off" placeholder="직함">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label for="vcard-tel">전화</label>
+                <input type="tel" id="vcard-tel" inputmode="tel" autocomplete="off" placeholder="010-1234-5678">
+              </div>
+              <div class="field-group">
+                <label for="vcard-email">이메일</label>
+                <input type="email" id="vcard-email" inputmode="email" autocomplete="off" placeholder="name@example.com">
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="vcard-url">웹사이트</label>
+              <input type="text" id="vcard-url" inputmode="url" autocomplete="off" placeholder="https://modudot.com">
+            </div>
+            <p class="field-hint">표준 vCard 3.0 형식으로 담습니다. 이름만 입력해도 QR 코드가 만들어집니다.</p>
+          </div>
+
+          <div class="tabpanel" id="panel-contact" role="tabpanel" aria-labelledby="tab-contact" hidden>
+            <div class="field-group">
+              <span class="field-label">빠른 링크 유형</span>
+              <div class="seg-options" role="radiogroup" aria-label="빠른 링크 유형">
+                <label class="seg-item"><input type="radio" name="contact-type" value="email" checked><span>✉️ 이메일</span></label>
+                <label class="seg-item"><input type="radio" name="contact-type" value="tel"><span>📞 전화</span></label>
+                <label class="seg-item"><input type="radio" name="contact-type" value="sms"><span>💬 SMS</span></label>
+              </div>
+            </div>
+            <div id="contact-email-fields">
+              <div class="field-group">
+                <label for="contact-email-to">받는 사람 이메일 <span class="req">*</span></label>
+                <input type="email" id="contact-email-to" inputmode="email" autocomplete="off" placeholder="name@example.com">
+              </div>
+              <div class="field-group">
+                <label for="contact-email-subject">제목</label>
+                <input type="text" id="contact-email-subject" autocomplete="off" placeholder="이메일 제목 (선택)">
+              </div>
+              <div class="field-group">
+                <label for="contact-email-body">본문</label>
+                <textarea id="contact-email-body" rows="3" placeholder="미리 채워질 본문 (선택)"></textarea>
+              </div>
+            </div>
+            <div id="contact-tel-fields" hidden>
+              <div class="field-group">
+                <label for="contact-tel-phone">전화번호 <span class="req">*</span></label>
+                <input type="tel" id="contact-tel-phone" inputmode="tel" autocomplete="off" placeholder="010-1234-5678">
+              </div>
+              <p class="field-hint">tel: 링크로 만들어 스캔하면 바로 전화 걸기 화면이 열립니다.</p>
+            </div>
+            <div id="contact-sms-fields" hidden>
+              <div class="field-group">
+                <label for="contact-sms-phone">받는 번호 <span class="req">*</span></label>
+                <input type="tel" id="contact-sms-phone" inputmode="tel" autocomplete="off" placeholder="010-1234-5678">
+              </div>
+              <div class="field-group">
+                <label for="contact-sms-message">메시지</label>
+                <textarea id="contact-sms-message" rows="3" placeholder="미리 채워질 문자 내용 (선택)"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <hr class="settings-divider">
+          <h3 class="settings-subtitle">디자인 설정</h3>
+          <div class="field-row">
+            <div class="field-group">
+              <label for="qr-size">PNG 크기</label>
+              <select id="qr-size">
+                <option value="256">256 px</option>
+                <option value="512" selected>512 px</option>
+                <option value="1024">1024 px</option>
+                <option value="2048">2048 px</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="qr-quiet">여백 (Quiet zone)</label>
+              <select id="qr-quiet">
+                <option value="0">0칸</option>
+                <option value="2">2칸</option>
+                <option value="4" selected>4칸 (권장)</option>
+                <option value="8">8칸</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="qr-ecc">오류 복원 수준</label>
+            <select id="qr-ecc">
+              <option value="L">L — 약 7% 복원 (가장 작음)</option>
+              <option value="M" selected>M — 약 15% 복원 (권장)</option>
+              <option value="Q">Q — 약 25% 복원</option>
+              <option value="H">H — 약 30% 복원 (가장 큼)</option>
+            </select>
+          </div>
+          <div class="field-group color-row">
+            <span class="field-label">색상 (전경 · 배경)</span>
+            <div class="color-inputs">
+              <div class="color-box">
+                <input type="color" id="qr-fg" value="#000000" aria-label="전경색 선택">
+                <span class="color-hex" id="qr-fg-hex">#000000</span>
+              </div>
+              <div class="color-box">
+                <input type="color" id="qr-bg" value="#ffffff" aria-label="배경색 선택">
+                <span class="color-hex" id="qr-bg-hex">#ffffff</span>
+              </div>
+            </div>
+            <div class="color-actions">
+              <button type="button" class="btn tiny" id="btn-swap-color">⇅ 전경·배경 바꾸기</button>
+              <button type="button" class="btn tiny" id="btn-reset-color">기본 색상으로</button>
+            </div>
+            <p class="field-hint">전경과 배경의 대비가 4.5:1보다 낮으면 경고가 표시됩니다. 흰 배경에 검은색이 가장 인식률이 높습니다.</p>
+          </div>
+          <p class="local-note">🔒 QR 생성·카드 합성·저장이 모두 이 브라우저 안에서 실행됩니다. Wi-Fi 비밀번호와 연락처는 서버로 전송되거나 저장되지 않습니다.</p>
+        </aside>
+
+        <section class="panel preview-panel" aria-labelledby="preview-title">
+          <div class="sel-head">
+            <div>
+              <h2 id="preview-title">미리보기</h2>
+              <p>입력 내용이 바뀌면 QR 코드가 바로 다시 그려집니다.</p>
+            </div>
+            <span class="local-chip">기기 내부 생성</span>
+          </div>
+          <div class="preview-layout" id="preview-layout">
+            <div class="preview-main">
+              <div class="qr-stage">
+                <canvas id="qr-preview" width="296" height="296" role="img" aria-label="QR 코드 미리보기"></canvas>
+                <div class="qr-empty" id="qr-empty">내용을 입력하면 QR 코드가 여기에 표시됩니다.</div>
+              </div>
+              <p class="qr-info" id="qr-info" role="status" aria-live="polite"></p>
+              <div class="warn-list" id="qr-warnings" role="status" aria-live="polite"></div>
+              <div class="download-actions">
+                <button type="button" class="btn primary" id="dl-png" disabled>⬇ PNG 저장</button>
+                <button type="button" class="btn ghost" id="dl-svg" disabled>⬇ SVG 저장</button>
+                <button type="button" class="btn ghost" id="copy-img" disabled>📋 이미지 복사</button>
+              </div>
+              <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+              <details class="payload-details" id="payload-details" hidden>
+                <summary>QR에 담기는 원문 보기</summary>
+                <pre class="payload-out" id="payload-out"></pre>
+              </details>
+            </div>
+            <div class="preview-card" id="wifi-card-block" hidden>
+              <h3>Wi-Fi 안내 카드</h3>
+              <div class="card-frame">
+                <canvas id="wifi-card-preview" width="1200" height="1600" role="img" aria-label="Wi-Fi 안내 카드 미리보기"></canvas>
+                <div class="card-empty" id="card-empty">네트워크 이름(SSID)을 입력하면 Wi-Fi 안내 카드가 만들어집니다.</div>
+              </div>
+              <button type="button" class="btn primary" id="dl-card" disabled>⬇ Wi-Fi 카드 PNG 저장</button>
+              <p class="field-hint">1200×1600px · 제목·네트워크명·비밀번호·QR 합성</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="ad-slot" data-ad-slot="index-after-result" aria-hidden="true"></div></div>
+
+  <div class="wrap">
+    <nav class="context-links" aria-label="함께 쓰면 좋은 도구">
+      <span class="context-links-title">함께 쓰면 좋은 도구</span>
+      <a href="https://seotool.modudot.com/">UTM 추적 링크 빌더</a>
+      <a href="https://imagetool.modudot.com/favicon.html">파비콘 생성기</a>
+      <a href="https://imagetool.modudot.com/watermark.html">이미지 워터마크</a>
+    </nav>
+  </div>
+
+  <section class="section content-section" id="guide" aria-labelledby="guide-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="guide-title">사용 가이드</h2>
+        <p>QR 코드를 만들고, 인쇄하고, 붙이기 전에 확인할 것들</p>
+      </div>
+      <p class="guide-intro">QR 코드는 카메라로 읽는 2차원 바코드로, 요즘 스마트폰은 기본 카메라 앱만으로도 QR을 바로 인식합니다. 이 도구는 <strong>ISO/IEC 18004</strong> 표준을 따르는 순수 JavaScript QR 인코더(<code>qrcode-generator</code>, MIT 라이선스)를 사이트 안에 포함해, URL·텍스트, Wi-Fi 접속 카드, 명함(vCard 3.0), 이메일·전화·문자 링크를 모두 <strong>브라우저 안에서만</strong> 만듭니다. 입력한 Wi-Fi 비밀번호나 연락처는 서버로 전송되지 않고, 페이지를 닫으면 메모리에서 사라집니다.</p>
+
+      <div class="guide-grid">
+        <article class="guide-card">
+          <h3><span class="step" aria-hidden="true">1</span>URL · 텍스트 QR — 링크와 문구를 바로</h3>
+          <p>링크 주소나 안내 문구를 입력하면 바로 QR 코드가 만들어집니다. <code>modudot.com</code>처럼 스킴 없는 주소는 <strong>https:// 자동 붙이기</strong> 옵션으로 <code>https://modudot.com</code>으로 바꿔 담을 수 있습니다. 내용이 길어지면 QR 버전이 1부터 40까지 자동으로 커지며, 한글·이모지·특수문자는 UTF-8 바이트 모드로 인코딩됩니다. 버전 40의 최대 용량은 오류 복원 L 2,953바이트, M 2,331바이트, Q 1,663바이트, H 1,273바이트이고, 이를 넘으면 안내와 함께 생성을 멈춥니다. 아주 긴 주소는 단축 링크를 쓰면 모듈이 적어 더 쉽게 인식됩니다.</p>
+        </article>
+
+        <article class="guide-card">
+          <h3><span class="step" aria-hidden="true">2</span>Wi-Fi 카드 — 가게·집에 붙이는 안내문</h3>
+          <p>네트워크 이름(SSID)과 비밀번호, 암호화 방식( WPA/WPA2/WPA3 · WEP · 없음), 숨김 네트워크 여부를 고르면 <code>WIFI:T:WPA;S:네트워크명;P:비밀번호;;</code> 형식의 표준 Wi-Fi QR 문자열을 만듭니다. 세미콜론·콜론·쉼표·역슬래시·큰따옴표는 표준에 따라 역슬래시로 이스케이프하고, 숨김 네트워크는 <code>H:true</code>를 더합니다. Wi-Fi 탭에서는 제목·네트워크명·비밀번호·QR이 한 장에 합성된 <strong>1200×1600px 안내 카드 PNG</strong>도 저장할 수 있어 가게 카운터, 게스트룸, 집 냉장고에 붙여 두기 좋습니다.</p>
+        </article>
+
+        <article class="guide-card">
+          <h3><span class="step" aria-hidden="true">3</span>명함(vCard) — 스캔하면 연락처로</h3>
+          <p>이름과 회사, 직함, 전화, 이메일, 웹사이트를 입력하면 표준 <strong>vCard 3.0</strong> 형식으로 담습니다. 이름은 <code>N</code>과 <code>FN</code>, 회사는 <code>ORG</code>, 직함은 <code>TITLE</code>, 전화는 <code>TEL;TYPE=CELL</code>, 이메일은 <code>EMAIL;TYPE=INTERNET</code>, 웹사이트는 <code>URL</code>로 들어갑니다. 줄바꿈은 CRLF로 통일하고 75바이트마다 공백으로 줄을 접으며, 쉼표·세미콜론·역슬래시·줄바꿈은 vCard 규칙대로 이스케이프합니다. 스마트폰 기본 카메라나 연락처 앱으로 스캔하면 연락처 추가 화면이 열립니다.</p>
+        </article>
+
+        <article class="guide-card">
+          <h3><span class="step" aria-hidden="true">4</span>이메일 · 전화 · SMS 바로 걸기</h3>
+          <p>이메일은 <code>mailto:</code> 주소에 제목(<code>subject</code>)과 본문(<code>body</code>)을 UTF-8 퍼센트 인코딩으로 붙여 스캔하면 메일 작성 창이 열리게 합니다. 전화는 <code>tel:</code> 링크로 만들어 숫자와 맨 앞의 <code>+</code>만 남기고, 문자는 <code>SMSTO:번호:메시지</code> 형식으로 받는 번호와 미리 채워질 문구를 담습니다. 명함이나 전단지, 매장 안내문에 전화·문자 QR을 함께 넣으면 앱을 열지 않고도 바로 연결됩니다.</p>
+        </article>
+
+        <article class="guide-card">
+          <h3><span class="step" aria-hidden="true">5</span>디자인 설정 — 크기·여백·복원 수준·색상</h3>
+          <p>PNG는 256·512·1024·2048px 중 고르며, 모듈 경계가 흐려지지 않도록 정수 픽셀 배율로 그리기 때문에 실제 출력 크기가 선택값보다 조금 작을 수 있습니다(미리보기 아래에 실제 픽셀 표시). 여백(Quiet zone)은 0·2·4·8칸 중 고르며 표준은 4칸 이상을 권장합니다. 오류 복원 수준은 L(약 7%)·M(15%)·Q(25%)·H(30%)이며, 높을수록 일부가 가려져도 읽히지만 같은 내용에 더 많은 모듈이 필요합니다. 전경색과 배경색은 직접 고를 수 있고, 명도 대비가 4.5:1보다 낮거나 색이 반전되면 경고가 표시됩니다.</p>
+        </article>
+
+        <article class="guide-card">
+          <h3><span class="step" aria-hidden="true">6</span>저장과 복사 — PNG · SVG · 클립보드</h3>
+          <p>PNG는 카카오톡·문서·슬라이드에 바로 붙이기 좋고, SVG는 인쇄물·명함·포스터처럼 확대해도 깨지지 않는 벡터 파일입니다. SVG는 배경 사각형과 QR 모듈을 하나의 경로로 그려 어떤 크기로 확대해도 선명합니다. 이미지 복사 버튼은 QR PNG를 클립보드에 넣어 주며, 브라우저가 클립보드 권한을 막으면 PNG 저장을 안내합니다. 모든 파일 이름은 안전한 문자만 남기도록 정리되며, 원본 입력 내용은 어떤 곳에도 저장되지 않습니다.</p>
+        </article>
+      </div>
+
+      <div class="callout">
+        <h3>인쇄·부착 전에 꼭 스캔 테스트를 해 보세요</h3>
+        <p>QR 코드는 화면에서는 잘 읽혀도 작게 인쇄하거나 색 대비가 낮으면 인식률이 떨어집니다. 인쇄물에 넣을 때는 여백 4칸 이상, 전경·배경 대비 4.5:1 이상, 검은 전경과 흰 배경을 기본으로 하고, 완성된 인쇄물을 실제 휴대폰 카메라로 한 번 스캔해 링크·Wi-Fi 접속·연락처 저장이 정상 동작하는지 확인해 주세요. 공개된 장소에 Wi-Fi 카드를 붙일 때는 비밀번호가 누구에게나 보이므로 게스트용 네트워크를 따로 두는 것이 안전합니다.</p>
+      </div>
+
+      <div class="callout">
+        <h3>더 읽어 보기 — 카페·매장 와이파이 QR코드 카드 만드는 법</h3>
+        <p>WPA/WPA2/WPA3·숨김 네트워크 설정, QR이 안 찍히는 흔한 원인(여백·대비·인쇄 크기), 추천 인쇄 크기(A6·명함·테이블 텐트)와 카드 PNG 저장 순서를 <a href="./guide-wifi-qr.html">와이파이 QR코드 카드 가이드</a>로 정리했습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section content-section" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="faq-title">자주 묻는 질문</h2>
+        <p>개인정보 보호, Wi-Fi·명함 QR, 인식 문제에 대해 많이 묻는 것들</p>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>입력한 Wi-Fi 비밀번호나 연락처가 서버로 전송되나요?</summary>
+          <div class="faq-a"><p>아니요. 이 도구는 QR 코드 생성과 이미지 저장을 모두 이용자의 브라우저 안에서 처리합니다. 네트워크 이름(SSID)·비밀번호·명함 정보·이메일·전화번호는 기기 메모리에서만 쓰이고 서버로 전송되거나 저장되지 않습니다. 페이지에 표시되는 광고(Google AdSense)만 별도의 외부 스크립트를 사용합니다.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>어떤 종류의 QR 코드를 만들 수 있나요?</summary>
+          <div class="faq-a"><p>URL과 일반 텍스트, Wi-Fi 접속 카드, 명함(vCard 3.0), 이메일·전화·문자(SMS) 바로 걸기 링크 네 가지 유형을 지원합니다. 특히 Wi-Fi는 1200×1600px 고해상도 안내 카드 PNG로도 저장할 수 있어 가게나 집에 붙여 두기 좋습니다.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>Wi-Fi QR 코드는 어떻게 스캔하나요?</summary>
+          <div class="faq-a"><p>아이폰은 기본 카메라 앱, 안드로이드는 카메라 앱이나 빠른 설정의 Wi-Fi 스캔 기능으로 QR을 비추면 접속 안내가 나타납니다. 이 도구는 WIFI:T:WPA;S:네트워크명;P:비밀번호;; 형식의 표준 문자열을 만들며, 숨김 네트워크는 H:true를 추가하고 세미콜론·콜론·쉼표·역슬래시·큰따옴표는 표준에 따라 역슬래시로 이스케이프합니다.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>QR 코드가 인식되지 않을 때는 어떻게 하나요?</summary>
+          <div class="faq-a"><p>여백(Quiet zone)은 4칸 이상, 전경색과 배경색의 명도 대비는 4.5:1 이상을 권장합니다. 대비가 낮으면 화면에 경고가 표시되고, 전경색이 배경색보다 밝은 반전 색상은 일부 구형 스캐너에서 읽히지 않을 수 있습니다. 인쇄할 때는 모서리가 흐려지지 않도록 충분한 크기로 출력하고, 붙이기 전에 휴대폰 카메라로 한 번 스캔해 확인해 주세요.</p></div>
+        </details>
+        <details class="faq-more">
+          <summary>질문 더 보기 (6개)</summary>
+          <div class="faq-more-list">
+            <details class="faq-item">
+              <summary>PNG와 SVG 중 무엇을 골라야 하나요?</summary>
+              <div class="faq-a"><p>인쇄물·명함·포스터처럼 확대해도 깨지지 않아야 하면 SVG 벡터 파일을, 카카오톡·문서·슬라이드에 바로 붙이려면 PNG를 고르세요. PNG는 256·512·1024·2048px 중 고를 수 있으며 모듈 경계가 흐려지지 않도록 정수 픽셀 배율로 그립니다. 실제 출력 크기는 미리보기 아래에 픽셀 단위로 표시됩니다.</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>긴 URL도 QR 코드로 만들 수 있나요?</summary>
+              <div class="faq-a"><p>네. 내용이 길어지면 QR 버전이 1부터 40까지 자동으로 커집니다. 다만 버전 40의 바이트 모드 최대 용량은 오류 복원 L 2,953바이트, M 2,331바이트, Q 1,663바이트, H 1,273바이트이므로 이를 넘으면 안내와 함께 생성을 멈춥니다. 아주 긴 주소는 URL 단축 서비스를 거치면 더 작고 인식하기 쉬운 QR 코드가 됩니다.</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>명함(vCard) QR 코드를 스캔하면 어떻게 되나요?</summary>
+              <div class="faq-a"><p>표준 vCard 3.0 형식으로 이름(N·FN), 회사(ORG), 직함(TITLE), 전화(TEL), 이메일(EMAIL), 웹사이트(URL)를 담습니다. 아이폰·안드로이드 기본 카메라나 연락처 앱으로 스캔하면 연락처 추가 화면이 열립니다. 줄바꿈은 CRLF로 통일하고 75바이트마다 줄을 접으며, 쉼표와 세미콜론은 표준에 맞게 이스케이프합니다.</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>오류 복원 수준 L·M·Q·H는 무엇인가요?</summary>
+              <div class="faq-a"><p>QR 코드가 일부 가려지거나 긁혀도 얼마나 복원할 수 있는지를 정합니다. L은 약 7%, M은 15%, Q는 25%, H는 30%까지 복원합니다. 수준이 높을수록 같은 내용에 더 큰 버전(더 많은 모듈)이 필요합니다. 화면 표시용은 M, 인쇄물이나 로고를 겹칠 때는 Q·H를 권장합니다.</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>인터넷이 끊긴 상태나 휴대폰에서도 사용할 수 있나요?</summary>
+              <div class="faq-a"><p>QR 인코더(qrcode-generator, MIT 라이선스)를 사이트 안에 함께 넣어 두어 외부 CDN에 의존하지 않습니다. 페이지가 이미 열려 있다면 인터넷 연결이 불안정해도 QR 생성과 저장은 계속 동작합니다. 휴대폰 브라우저에서도 반응형 화면으로 사용할 수 있으며, 페이지 첫 접속과 광고 표시에만 인터넷 연결이 필요합니다.</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>만든 QR 코드를 상업적으로 사용해도 되나요?</summary>
+              <div class="faq-a"><p>네. QR 코드 자체는 DENSO WAVE의 등록 상표이지만 코드 생성과 사용은 자유롭게 할 수 있습니다. 다만 QR에 담은 링크·Wi-Fi 비밀번호·연락처의 내용과 사용 권한은 이용자에게 있습니다. 공개된 장소에 Wi-Fi 비밀번호 카드를 붙일 때는 네트워크 보안을 함께 고려해 주세요.</p></div>
+            </details>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+  <div class="wrap"><div class="ad-slot" data-ad-slot="index-bottom" aria-hidden="true"></div></div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark" aria-hidden="true">m</span>
+      <div><strong>모두닷</strong><small>생활에 필요한 작은 도구들</small></div>
+    </div>
+    <nav class="footer-links" aria-label="정책 및 안내">
+      <a href="https://modudot.com/">모두닷 홈</a>
+      <a href="./about.html">사이트 소개</a>
+      <a href="./privacy.html">개인정보 처리방침</a>
+      <a href="./terms.html">이용약관</a>
+    </nav>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© 2027 모두닷. 모든 도구는 무료로 제공됩니다.</span>
+    <span>최종 검토일 2027-01-02</span>
+    <span>문의 <a href="mailto:contact@modudot.com">contact@modudot.com</a></span>
+    <span>모든 QR 코드 생성과 카드 합성은 이용자의 브라우저 안에서만 이뤄집니다.</span>
+  </div>
+</footer>
+
+<script src="./vendor/qrcode-generator.js?v=17" defer></script>
+<script src="./core.js?v=17" defer></script>
+<script src="./app.js?v=17" defer></script>
+<script src="./pwa.js?v=17" defer></script>
+</body>
+</html>
