@@ -26,6 +26,7 @@ import tempfile
 import time
 import urllib.parse
 import xml.etree.ElementTree as ET
+import zipfile
 
 import cv2
 from PIL import Image
@@ -709,6 +710,169 @@ def main():
             check("404" in page.content(), "404.html 응답")
             page.goto(f"{base}/index.html", wait_until="load")
 
+            # ================= 신규 3종: 포스터 · 일괄 QR · 판독기 =================
+            print("== 8-2. QR 포스터 만들기 (poster.html) ==")
+            page.goto(f"{base}/poster.html", wait_until="load")
+            page.wait_for_function("() => !!document.documentElement.dataset.posterState")
+            page.wait_for_function("() => !!document.getElementById('cookieNoticeOk')", timeout=5000)
+            page.evaluate("() => { const b = document.getElementById('cookieNoticeOk'); if (b) b.click(); }")
+            check(page.title().startswith("QR 포스터 만들기"), f"poster: title ({page.title()[:30]}…)")
+            check(page.locator("#poster-title").input_value() == "" and page.locator("#poster-url").input_value() == "", "poster: 기본 입력칸 공백")
+            check(page.locator("#poster-empty").is_visible() and page.locator("#poster-preview").is_hidden()
+                  and page.locator("#poster-print").is_disabled() and page.locator("#poster-download").is_disabled(),
+                  "poster: 빈 상태 안내·미리보기 숨김·버튼 비활성")
+            page.click("#poster-sample")
+            page.wait_for_function("() => document.documentElement.dataset.posterState === 'ok'")
+            check(page.locator("#poster-preview").is_visible() and page.locator("#poster-empty").is_hidden(), "poster: 예시 넣기 → 미리보기 표시")
+            pinfo = page.locator("#poster-info").inner_text()
+            check("A4" in pinfo and "300dpi" in pinfo and "2480×3508px" in pinfo and "QR" in pinfo and "mm" in pinfo, f"poster: A4 정보 표시 {pinfo}")
+            pcs = page.evaluate("() => { const c = document.getElementById('poster-preview'); return [c.width, c.height]; }")
+            check(pcs == [2480, 3508], f"poster: A4 캔버스 300dpi 크기 {pcs}")
+            pname, poster_png = click_download(page, "#poster-download", "poster-a4")
+            check(pname.startswith("qr-poster-a4-") and pname.endswith(".png") and png_size(poster_png) == (2480, 3508),
+                  f"poster: A4 PNG 파일명·크기 {pname} {png_size(poster_png)}")
+            check(decode_qr(poster_png) == "https://example.com/store", "poster: A4 PNG 안의 QR 디코딩 일치")
+            page.select_option("#poster-paper", "a5")
+            page.wait_for_timeout(200)
+            pinfo5 = page.locator("#poster-info").inner_text()
+            check("A5" in pinfo5 and "1748×2480px" in pinfo5, f"poster: A5 전환 정보 {pinfo5}")
+            pname5, poster_a5 = click_download(page, "#poster-download", "poster-a5")
+            check(pname5.startswith("qr-poster-a5-") and png_size(poster_a5) == (1748, 2480) and decode_qr(poster_a5) == "https://example.com/store",
+                  f"poster: A5 PNG 크기·디코딩 {pname5} {png_size(poster_a5)}")
+            page.select_option("#poster-template", "band")
+            page.wait_for_timeout(150)
+            check(page.evaluate("() => document.documentElement.dataset.posterTemplate") == "band", "poster: 컬러 밴드 템플릿 선택")
+            page.click('.swatch[data-color="#0e9f6e"]')
+            page.wait_for_timeout(150)
+            check(page.locator("#poster-accent-hex").inner_text() == "#0e9f6e" and page.locator("#poster-accent").input_value() == "#0e9f6e", "poster: 강조색 스와치 선택")
+            page.select_option("#poster-template", "dark")
+            page.wait_for_timeout(150)
+            check(page.evaluate("() => document.documentElement.dataset.posterTemplate") == "dark", "poster: 딥 네이비 템플릿 선택")
+            page.select_option("#poster-paper", "a4")
+            page.check('input[name="poster-type"][value="wifi"]')
+            page.wait_for_timeout(150)
+            check(page.locator("#poster-wifi-fields").is_visible() and page.locator("#poster-url-fields").is_hidden(), "poster: Wi-Fi 내용 유형 전환")
+            page.fill("#poster-wifi-ssid", "우리집 Wi-Fi;5G")
+            page.fill("#poster-wifi-password", "pass;1234")
+            page.wait_for_timeout(200)
+            check(page.evaluate("() => document.documentElement.dataset.posterState") == "ok" and "버전" in page.locator("#poster-info").inner_text(),
+                  "poster: Wi-Fi QR 포스터 생성")
+            page.check('input[name="poster-type"][value="url"]')
+            page.fill("#poster-url", "javascript:alert(1)")
+            page.wait_for_timeout(200)
+            check("위험한 주소" in page.locator("#poster-warnings").inner_text(), "poster: 위험한 주소 형식 경고")
+            page.fill("#poster-url", "https://example.com/store")
+            page.wait_for_timeout(200)
+            page.evaluate("() => { window.__printCalled = false; window.print = () => { window.__printCalled = true; }; }")
+            page.click("#poster-print")
+            page.wait_for_timeout(250)
+            check(page.evaluate("() => window.__printCalled === true") and
+                  page.evaluate("() => document.getElementById('poster-print-img').src.indexOf('data:image/png') === 0"),
+                  "poster: 인쇄 버튼 → 인쇄 전용 이미지 준비·window.print 호출")
+            check("@page { size: A4 portrait; margin: 0; }" in page.evaluate("() => document.getElementById('poster-page-style').textContent"),
+                  "poster: @page A4 세로·여백 0 지정")
+            page.emulate_media(media="print")
+            page.wait_for_timeout(150)
+            pr = page.evaluate("""() => {
+                const root = document.getElementById('poster-print-root');
+                const img = document.getElementById('poster-print-img').getBoundingClientRect();
+                return { root: getComputedStyle(root).display, main: getComputedStyle(document.querySelector('main')).display,
+                         header: getComputedStyle(document.querySelector('.site-header')).display, w: Math.round(img.width), h: Math.round(img.height) };
+            }""")
+            check(pr["root"] == "block" and pr["main"] == "none" and pr["header"] == "none" and pr["w"] > 0 and pr["h"] > pr["w"],
+                  f"poster: @media print에서 포스터만 표시 {pr}")
+            page.emulate_media(media="screen")
+            check(page.locator("main").is_visible() and page.locator("#poster-print-root").is_hidden(), "poster: 화면 복귀 시 원래 화면·인쇄 영역 숨김")
+            page.click("#poster-clear")
+            page.wait_for_timeout(150)
+            check(page.evaluate("() => document.documentElement.dataset.posterState") == "empty" and page.locator("#poster-empty").is_visible(), "poster: 비우기 → 빈 상태")
+
+            print("== 8-3. CSV·텍스트 일괄 QR (bulk.html) ==")
+            page.goto(f"{base}/bulk.html", wait_until="load")
+            page.wait_for_function("() => !!document.documentElement.dataset.bulkState")
+            check(page.title().startswith("CSV·텍스트 일괄 QR"), f"bulk: title ({page.title()[:30]}…)")
+            check(page.locator("#bulk-input").input_value() == "" and page.locator("#bulk-empty").is_visible()
+                  and page.locator("#bulk-download").is_disabled() and page.locator("#bulk-summary").inner_text().strip() == "",
+                  "bulk: 기본 빈 상태·다운로드 비활성")
+            page.click("#bulk-sample")
+            page.wait_for_function("() => document.documentElement.dataset.bulkValid === '3'")
+            summary = page.locator("#bulk-summary").inner_text()
+            check("생성 가능 3건" in summary and "오류 0건" in summary and "머리글 1줄은 건너뜀" in summary, f"bulk: 예시 요약 {summary}")
+            check(page.locator("#bulk-grid .bulk-item").count() == 3 and page.locator("#bulk-grid .bulk-item canvas").count() == 3, "bulk: 썸네일 3개")
+            bnames = page.locator("#bulk-grid .bulk-item strong").all_text_contents()
+            check(bnames == ["매장-안내.png", "테이블-1번.png", "qr-003.png"], f"bulk: 자동 파일명·예시 표시 {bnames}")
+            page.fill("#bulk-input", "이름,내용\n가게 안내,https://example.com/store\n빈항목,\n위험,javascript:alert(1)\n중복,https://example.com/a\n중복,https://example.com/b")
+            page.wait_for_function("() => document.documentElement.dataset.bulkValid === '3' && document.documentElement.dataset.bulkErrors === '2'")
+            errs_text = page.locator("#bulk-errors").inner_text()
+            check("내용이 비어 있습니다" in errs_text and "위험한 주소" in errs_text, f"bulk: 오류 건수·사유 표시 {errs_text!r}")
+            bnames2 = page.locator("#bulk-grid .bulk-item strong").all_text_contents()
+            check(bnames2 == ["가게-안내.png", "중복.png", "중복-2.png"], f"bulk: 중복 파일명 -2 처리 {bnames2}")
+            zname, bulk_zip = click_download(page, "#bulk-download", "bulk")
+            check(zname == "qr-bulk-3.zip" and bulk_zip.stat().st_size > 5000, f"bulk: ZIP 다운로드 {zname} {bulk_zip.stat().st_size}bytes")
+            with zipfile.ZipFile(bulk_zip) as zf:
+                znames = zf.namelist()
+                check(zf.testzip() is None and znames == ["가게-안내.png", "중복.png", "중복-2.png"], f"bulk: ZIP 무결성·파일명 {znames}")
+                first = TMP / "bulk-first.png"
+                first.write_bytes(zf.read("가게-안내.png"))
+                check(Image.open(io.BytesIO(zf.read("중복-2.png"))).format == "PNG" and png_size(first)[0] <= 512 and png_size(first)[0] >= 400,
+                      f"bulk: ZIP 안 PNG 해상도 {png_size(first)}")
+                check(decode_qr(first) == "https://example.com/store", "bulk: ZIP 안 QR 디코딩 일치")
+            check("ZIP 파일을 저장했습니다" in page.locator("#bulk-status").inner_text(), "bulk: ZIP 저장 상태 문구")
+            csv_file = TMP / "bulk-list.csv"
+            csv_file.write_text("name,content\n파일1,https://example.com/file1\n파일2,https://example.com/file2\n", encoding="utf-8")
+            page.set_input_files("#bulk-file", str(csv_file))
+            page.wait_for_function("() => document.documentElement.dataset.bulkValid === '2' && document.documentElement.dataset.bulkErrors === '0'")
+            check("생성 가능 2건" in page.locator("#bulk-summary").inner_text() and "list.csv" in page.locator("#bulk-file-name").inner_text(),
+                  f"bulk: CSV 파일 업로드 → 입력칸 채움 ({page.locator('#bulk-file-name').inner_text()})")
+            page.fill("#bulk-input", "example.com/nohttps")
+            page.uncheck("#bulk-auto-https")
+            page.wait_for_timeout(300)
+            check(page.locator("#bulk-grid .bulk-item span").first.inner_text() == "example.com/nohttps", "bulk: https 자동 붙이기 끔 → 원문 유지")
+            page.check("#bulk-auto-https")
+            page.wait_for_timeout(300)
+            check(page.locator("#bulk-grid .bulk-item span").first.inner_text() == "https://example.com/nohttps", "bulk: https 자동 붙이기 켬")
+            many = "\n".join(f"항목 {i},https://example.com/{i}" for i in range(1, 206))
+            page.fill("#bulk-input", many)
+            page.wait_for_function("() => document.documentElement.dataset.bulkValid === '200' && document.documentElement.dataset.bulkErrors === '5'", timeout=15000)
+            check("최대 200건을 넘어 5건은 제외" in page.locator("#bulk-errors").inner_text(), "bulk: 최대 200건 초과 5건 오류 처리")
+            check(page.locator("#bulk-grid .bulk-item").count() == 200, "bulk: 200건 썸네일 렌더")
+            page.click("#bulk-clear")
+            page.wait_for_timeout(200)
+            check(page.evaluate("() => document.documentElement.dataset.bulkState") == "empty" and page.locator("#bulk-empty").is_visible(), "bulk: 비우기 → 빈 상태")
+
+            print("== 8-4. QR 이미지 판독기 (scanner.html) ==")
+            page.goto(f"{base}/scanner.html", wait_until="load")
+            page.wait_for_function("() => document.documentElement.dataset.scanState === 'empty'")
+            check(page.title().startswith("QR 이미지 판독기"), f"scanner: title ({page.title()[:30]}…)")
+            check(page.locator("#scan-empty").is_visible() and page.locator("#scan-result").is_hidden() and page.locator("#scan-error").is_hidden(),
+                  "scanner: 기본 빈 상태")
+            page.set_input_files("#scan-file", str(poster_png))
+            page.wait_for_function("() => document.documentElement.dataset.scanState === 'ok'", timeout=15000)
+            check(page.locator("#scan-text").inner_text() == "https://example.com/store", f"scanner: 포스터 PNG(2480×3508) → 원문 왕복 {page.locator('#scan-text').inner_text()!r}")
+            check(page.evaluate("() => document.documentElement.dataset.scanKind") == "url" and
+                  page.evaluate("() => document.documentElement.dataset.scanEngine") in ("jsQR", "BarcodeDetector"),
+                  f"scanner: 유형=url·엔진 {page.evaluate('() => document.documentElement.dataset.scanEngine')}")
+            check(page.locator("#scan-url-box").is_visible() and page.locator("#scan-phish-link").get_attribute("href") == "https://networktool.modudot.com/phishing-check.html",
+                  "scanner: URL 결과 → 피싱 안전 진단 링크")
+            check(page.locator("#scan-phish-link").get_attribute("target") == "_blank" and "noopener" in (page.locator("#scan-phish-link").get_attribute("rel") or ""),
+                  "scanner: 진단 링크 _blank + rel=noopener noreferrer")
+            page.click("#scan-copy")
+            page.wait_for_timeout(300)
+            clip = page.evaluate("navigator.clipboard.readText()")
+            check(clip == "https://example.com/store" and "복사" in page.locator("#scan-copy-status").inner_text(), f"scanner: 원문 원클릭 복사 {clip!r}")
+            page.set_input_files("#scan-file", str(small_png))
+            page.wait_for_function("() => document.getElementById('scan-text').textContent === 'https://modudot.com/'", timeout=15000)
+            check(page.evaluate("() => document.documentElement.dataset.scanState") == "ok", "scanner: 256px PNG → 원문 왕복 (https://modudot.com/)")
+            scan_blank = TMP / "scan-blank.png"
+            Image.new("RGB", (240, 240), (255, 255, 255)).save(scan_blank)
+            page.set_input_files("#scan-file", str(scan_blank))
+            page.wait_for_function("() => document.documentElement.dataset.scanState === 'error'", timeout=15000)
+            check("찾지 못했습니다" in page.locator("#scan-error").inner_text(), "scanner: QR 없는 이미지 → 오류 안내")
+            page.click("#scan-clear")
+            page.wait_for_timeout(150)
+            check(page.evaluate("() => document.documentElement.dataset.scanState") == "empty" and page.locator("#scan-result").is_hidden(), "scanner: 지우기 → 빈 상태")
+            check(page.locator("#cookieNotice").count() == 0 or not page.locator("#cookieNotice").is_visible(), "scanner: 쿠키 고지 확인 후 숨김")
+
             check(not console_errors, f"데스크톱 콘솔 오류 없음 ({console_errors[:3]})")
             ctx.close()
 
@@ -740,7 +904,7 @@ def main():
             check(mhdr["h"] == 55 and mhdr["oneLine"] and mhdr["navLinksHidden"] and mhdr["toggle"], f"모바일 헤더 1줄 54px({mhdr['h']}px) · 가이드/소개 숨김 · ≡ 표시")
             mpage.click("#navMobileToggle")
             qsheet = mpage.evaluate("""() => { const m = document.getElementById('site-menu'); const r = m.getBoundingClientRect(); return { vis: m.offsetParent !== null, links: m.querySelectorAll('a').length, fitsX: r.left >= -1 && r.right <= innerWidth + 1, aria: document.getElementById('navMobileToggle').getAttribute('aria-expanded') }; }""")
-            check(qsheet["vis"] and qsheet["links"] == 8 and qsheet["fitsX"] and qsheet["aria"] == "true", f"모바일 ≡ 시트 링크 {qsheet['links']}개 · 화면 안 {qsheet}")
+            check(qsheet["vis"] and qsheet["links"] == 11 and qsheet["fitsX"] and qsheet["aria"] == "true", f"모바일 ≡ 시트 링크 {qsheet['links']}개 · 화면 안 {qsheet}")
             mpage.keyboard.press("Escape")
             check(not mpage.locator("#site-menu").is_visible() and mpage.locator("#navMobileToggle").get_attribute("aria-expanded") == "false", "모바일 Escape로 ≡ 시트 닫힘")
             btn_right = mpage.evaluate("() => Math.max(...Array.from(document.querySelectorAll('.tab-btn')).map(b => b.getBoundingClientRect().right))")
@@ -790,12 +954,51 @@ def main():
             mpage.set_viewport_size({"width": 390, "height": 844})
             mpage.wait_for_timeout(120)
             check(not console_errors, f"모바일 콘솔 오류 없음 ({console_errors[:3]})")
+            # ================= 모바일 390: 신규 3종 =================
+            print("== 9-1. 모바일 390px 신규 3종 (포스터·일괄·판독기) ==")
+            for pgname in ["poster.html", "bulk.html", "scanner.html"]:
+                nctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR",
+                                           device_scale_factor=2, is_mobile=True, has_touch=True)
+                npg = nctx.new_page()
+                attach(npg, f"mobile-{pgname}")
+                npg.route("**/*", make_router(base))
+                npg.goto(f"{base}/{pgname}", wait_until="load")
+                npg.wait_for_timeout(250)
+                w0 = npg.evaluate("() => ({doc: document.documentElement.scrollWidth, body: document.body.scrollWidth, w: window.innerWidth})")
+                check(w0["doc"] <= w0["w"] and w0["body"] <= w0["w"], f"모바일 390 {pgname}: 첫 화면 가로 넘침 0 ({w0})")
+                npg.wait_for_function("() => !!document.getElementById('cookieNoticeOk')", timeout=5000)
+                npg.evaluate("() => { const b = document.getElementById('cookieNoticeOk'); if (b) b.click(); }")
+                if pgname == "poster.html":
+                    npg.click("#poster-sample")
+                    npg.wait_for_function("() => document.documentElement.dataset.posterState === 'ok'")
+                    check(npg.locator("#poster-preview").is_visible() and npg.locator("#poster-print").is_visible() and npg.locator("#poster-download").is_visible(),
+                          "모바일 poster: 미리보기·인쇄·PNG 버튼 표시")
+                    w1 = npg.evaluate("() => ({doc: document.documentElement.scrollWidth, body: document.body.scrollWidth, w: window.innerWidth})")
+                    check(w1["doc"] <= w1["w"] and w1["body"] <= w1["w"], f"모바일 390 poster: 포스터 미리보기 후 가로 넘침 0 ({w1})")
+                elif pgname == "bulk.html":
+                    npg.click("#bulk-sample")
+                    npg.wait_for_function("() => document.documentElement.dataset.bulkValid === '3'")
+                    check(npg.locator("#bulk-grid .bulk-item").count() == 3 and npg.locator("#bulk-download").is_visible(),
+                          "모바일 bulk: 예시 3건 썸네일·ZIP 버튼 표시")
+                    w1 = npg.evaluate("() => ({doc: document.documentElement.scrollWidth, body: document.body.scrollWidth, w: window.innerWidth})")
+                    check(w1["doc"] <= w1["w"] and w1["body"] <= w1["w"], f"모바일 390 bulk: 썸네일 후 가로 넘침 0 ({w1})")
+                else:
+                    npg.set_input_files("#scan-file", str(small_png))
+                    npg.wait_for_function("() => document.documentElement.dataset.scanState === 'ok'", timeout=15000)
+                    check(npg.locator("#scan-text").inner_text() == "https://modudot.com/" and npg.locator("#scan-url-box").is_visible(),
+                          "모바일 scanner: QR 판독·URL 안전 진단 박스 표시")
+                    w1 = npg.evaluate("() => ({doc: document.documentElement.scrollWidth, body: document.body.scrollWidth, w: window.innerWidth})")
+                    check(w1["doc"] <= w1["w"] and w1["body"] <= w1["w"], f"모바일 390 scanner: 결과 후 가로 넘침 0 ({w1})")
+                nctx.close()
             # ================= 광고 슬롯 사전 예약 · 문맥 상호 링크 · 최종 검토일 =================
             print("== 9-2. 광고 슬롯·문맥 링크·최종 검토일 (데스크톱 1280 · 모바일 390) ==")
-            SLOT_PAGES = {"index.html": 3, "guide-wifi-qr.html": 2, "about.html": 0, "privacy.html": 0, "terms.html": 0}
+            SLOT_PAGES = {"index.html": 3, "guide-wifi-qr.html": 2, "poster.html": 3, "bulk.html": 3, "scanner.html": 3, "about.html": 0, "privacy.html": 0, "terms.html": 0}
             CONTEXT_HREFS = {
                 "index.html": ["https://seotool.modudot.com/", "https://imagetool.modudot.com/favicon.html", "https://imagetool.modudot.com/watermark.html"],
                 "guide-wifi-qr.html": ["https://seotool.modudot.com/", "https://imagetool.modudot.com/favicon.html", "https://imagetool.modudot.com/watermark.html"],
+                "poster.html": ["https://seotool.modudot.com/", "https://imagetool.modudot.com/favicon.html", "https://imagetool.modudot.com/watermark.html"],
+                "bulk.html": ["https://seotool.modudot.com/", "https://imagetool.modudot.com/favicon.html", "https://imagetool.modudot.com/watermark.html"],
+                "scanner.html": ["https://seotool.modudot.com/", "https://imagetool.modudot.com/favicon.html", "https://imagetool.modudot.com/watermark.html"],
             }
             for vw, vh, vtag in [(1280, 900, "데스크톱"), (390, 844, "모바일")]:
                 sctx = browser.new_context(viewport={"width": vw, "height": vh}, locale="ko-KR")
@@ -807,8 +1010,8 @@ def main():
                     spg.wait_for_timeout(150)
                     ov = spg.evaluate("() => ({doc: document.documentElement.scrollWidth, body: document.body.scrollWidth, w: window.innerWidth})")
                     check(ov["doc"] <= ov["w"] and ov["body"] <= ov["w"], f"{vtag} {pg}: 가로 넘침 0 ({ov['doc']}/{ov['body']}/{ov['w']})")
-                    check("최종 검토일 2027-01-02" in spg.locator(".footer-bottom").inner_text() and "© 2027 모두닷." in spg.locator(".footer-bottom").inner_text(),
-                          f"{vtag} {pg}: 푸터 © 2027 · 최종 검토일 2027-01-02")
+                    check("최종 검토일 2027-01-03" in spg.locator(".footer-bottom").inner_text() and "© 2027 모두닷." in spg.locator(".footer-bottom").inner_text(),
+                          f"{vtag} {pg}: 푸터 © 2027 · 최종 검토일 2027-01-03")
                     n = spg.locator(".ad-slot").count()
                     check(n == n_slots, f"{vtag} {pg}: 광고 슬롯 {n_slots}개 ({n})")
                     if n_slots:

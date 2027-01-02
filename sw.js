@@ -10,21 +10,28 @@
  *  - 다른 도메인(AdSense 등) 요청은 가로채지 않고 그대로 네트워크로 보냅니다.
  *  - 캐시 이름에 버전을 붙여, 새 워커가 설치되면 옛 캐시는 지웁니다.
  */
-const VERSION = 'v18';
+const VERSION = 'v19';
 const CACHE = 'modudot-qrtool-' + VERSION;
 
 const CORE = [
   './',
   './index.html',
+  './poster.html',
+  './bulk.html',
+  './scanner.html',
   './guide-wifi-qr.html',
   './about.html',
   './privacy.html',
   './terms.html',
-  './styles.css?v=18',
-  './core.js?v=18',
-  './app.js?v=18',
-  './pwa.js?v=18',
-  './vendor/qrcode-generator.js?v=18',
+  './styles.css?v=19',
+  './core.js?v=19',
+  './app.js?v=19',
+  './poster.js?v=19',
+  './bulk.js?v=19',
+  './scanner.js?v=19',
+  './pwa.js?v=19',
+  './vendor/qrcode-generator.js?v=19',
+  './vendor/jsqr.js?v=19',
   './favicon.svg',
   './icon-192.png',
   './icon-512.png',

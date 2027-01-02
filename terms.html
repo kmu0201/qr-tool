@@ -18,7 +18,7 @@
 <meta property="og:locale" content="ko_KR">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<link rel="stylesheet" href="./styles.css?v=18">
+<link rel="stylesheet" href="./styles.css?v=19">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3354868182171200" crossorigin="anonymous"></script>
 <meta name="google-adsense-account" content="ca-pub-3354868182171200">
 </head>
@@ -63,6 +63,9 @@
           <p class="nav-more-title">페이지</p>
           <a href="./index.html">QR 코드 생성기 홈</a>
           <a href="./index.html#tool">QR 코드 만들기</a>
+          <a href="./poster.html">QR 포스터 만들기</a>
+          <a href="./bulk.html">CSV 일괄 QR</a>
+          <a href="./scanner.html">QR 이미지 판독기</a>
           <a href="./index.html#guide">사용 가이드</a>
           <a href="./index.html#faq">자주 묻는 질문</a>
           <p class="nav-more-title">가이드 · 안내</p>
@@ -87,14 +90,14 @@
 <main id="main">
   <div class="wrap">
     <article class="prose">
-      <div class="meta"><span>시행일 2026-12-26</span><span>최종 수정 2026-12-26</span></div>
+      <div class="meta"><span>시행일 2026-12-26</span><span>최종 수정 2027-01-03</span></div>
 
       <h2>1. 목적</h2>
       <p>본 약관은 모두닷(modudot.com 및 산하 서브도메인, 이하 “사이트”)이 제공하는 무료 QR 코드 생성 도구와 콘텐츠의 이용 조건 및 절차를 정하는 것을 목적으로 합니다. 사이트에 접속해 서비스를 이용하는 경우 본 약관에 동의한 것으로 봅니다.</p>
 
       <h2>2. 서비스 내용</h2>
       <ul>
-        <li>사이트는 브라우저 안에서 URL·텍스트, Wi-Fi, 명함(vCard), 이메일·전화·SMS QR 코드를 생성하고 PNG·SVG 이미지와 Wi-Fi 안내 카드로 저장하는 기능을 회원가입 없이 무료로 제공합니다.</li>
+        <li>사이트는 브라우저 안에서 URL·텍스트, Wi-Fi, 명함(vCard), 이메일·전화·SMS QR 코드를 생성하고 PNG·SVG 이미지와 Wi-Fi 안내 카드로 저장하는 기능과 함께, A4·A5 인쇄용 QR 포스터 생성(poster.html), CSV·텍스트 기반 일괄 QR 생성과 ZIP 다운로드(bulk.html), 이미지 파일 속 QR 코드 판독(scanner.html) 기능을 회원가입 없이 무료로 제공합니다.</li>
         <li>모든 생성과 저장은 이용자의 기기에서 이뤄지며, 사이트는 생성 결과가 모든 스캐너·카메라에서 인식된다는 점을 보증하지 않습니다. 인쇄·부착 전에 실제 기기로 스캔해 확인해 주세요.</li>
         <li>사이트는 서비스 내용을 변경하거나 제공을 중단할 수 있으며, 중요한 변경은 페이지에 안내합니다.</li>
       </ul>
@@ -107,7 +110,7 @@
       </ul>
 
       <h2>4. 지식재산권과 오픈소스</h2>
-      <p>사이트의 디자인, 문구, 가이드 콘텐츠, 프로그램 코드에 관한 권리는 운영자에게 귀속됩니다. 이용자는 개인적인 범위에서 자유롭게 이용할 수 있으며, 운영자의 사전 동의 없이 콘텐츠를 복제·수정·재배포하거나 상업적으로 이용해서는 안 됩니다. QR 인코딩에 사용하는 <code>qrcode-generator</code> 1.4.4는 Kazuhiko Arase가 MIT 라이선스로 공개한 라이브러리이며, 라이선스 고지는 <code>vendor/LICENSE-qrcode-generator.txt</code>에 유지되어 있습니다. 이용자가 만든 QR 코드와 그 안에 담은 콘텐츠의 권리는 이용자에게 그대로 남습니다. QR 코드라는 이름은 DENSO WAVE의 등록 상표입니다.</p>
+      <p>사이트의 디자인, 문구, 가이드 콘텐츠, 프로그램 코드에 관한 권리는 운영자에게 귀속됩니다. 이용자는 개인적인 범위에서 자유롭게 이용할 수 있으며, 운영자의 사전 동의 없이 콘텐츠를 복제·수정·재배포하거나 상업적으로 이용해서는 안 됩니다. QR 인코딩에 사용하는 <code>qrcode-generator</code> 1.4.4는 Kazuhiko Arase가 MIT 라이선스로 공개한 라이브러리이며, 라이선스 고지는 <code>vendor/LICENSE-qrcode-generator.txt</code>에 유지되어 있습니다. QR 이미지 판독 폴백에 사용하는 <code>jsQR</code> 1.4.0은 Cosmo Wolfe와 기여자들이 Apache License 2.0으로 공개한 라이브러리이며, 라이선스와 출처 고지는 <code>vendor/LICENSE-jsQR.txt</code>·<code>vendor/README-jsQR.txt</code>에 유지되어 있습니다. 이용자가 만든 QR 코드·포스터·ZIP 파일과 그 안에 담은 콘텐츠의 권리는 이용자에게 그대로 남습니다. QR 코드라는 이름은 DENSO WAVE의 등록 상표입니다.</p>
 
       <h2>5. 면책 고지</h2>
       <ul>
@@ -115,6 +118,7 @@
         <li>Wi-Fi QR 코드는 표준 <code>WIFI:</code> 규격을 따르지만, 일부 기기·앱은 숨김 네트워크나 특수문자가 들어간 비밀번호를 지원하지 않을 수 있습니다.</li>
         <li>명함(vCard) QR 코드로 저장되는 연락처 정보의 정확성과 이용 권한은 이용자가 확인해야 합니다.</li>
         <li>사이트는 고의 또는 중대한 과실이 없는 한 서비스 이용으로 발생한 손해에 대해 책임을 지지 않습니다.</li>
+        <li>QR 이미지 판독기는 이미지에 담긴 원문을 읽어 줄 뿐 링크나 내용의 안전성·진위를 보증하지 않습니다. 판독한 링크는 열기 전에 피싱 진단 도구나 공식 안내를 통해 확인해야 하며, 이를 소홀히 하여 발생한 손해에 대해 사이트는 책임을 지지 않습니다.</li>
       </ul>
 
       <h2>6. 광고 및 외부 링크</h2>
@@ -141,10 +145,11 @@
   </div>
   <div class="wrap footer-bottom">
     <span>© 2027 모두닷. 모든 도구는 무료로 제공됩니다.</span>
-    <span>최종 검토일 2027-01-02</span>
+    <span>최종 검토일 2027-01-03</span>
+    <span>문의 <a href="mailto:contact@modudot.com">contact@modudot.com</a></span>
     <span>모든 QR 코드 생성과 카드 합성은 이용자의 브라우저 안에서만 이뤄집니다.</span>
   </div>
 </footer>
-<script src="./pwa.js?v=18" defer></script>
+<script src="./pwa.js?v=19" defer></script>
 </body>
 </html>

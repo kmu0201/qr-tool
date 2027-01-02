@@ -18,7 +18,7 @@
 <meta property="og:locale" content="ko_KR">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<link rel="stylesheet" href="./styles.css?v=18">
+<link rel="stylesheet" href="./styles.css?v=19">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3354868182171200" crossorigin="anonymous"></script>
 <meta name="google-adsense-account" content="ca-pub-3354868182171200">
 </head>
@@ -63,6 +63,9 @@
           <p class="nav-more-title">페이지</p>
           <a href="./index.html">QR 코드 생성기 홈</a>
           <a href="./index.html#tool">QR 코드 만들기</a>
+          <a href="./poster.html">QR 포스터 만들기</a>
+          <a href="./bulk.html">CSV 일괄 QR</a>
+          <a href="./scanner.html">QR 이미지 판독기</a>
           <a href="./index.html#guide">사용 가이드</a>
           <a href="./index.html#faq">자주 묻는 질문</a>
           <p class="nav-more-title">가이드 · 안내</p>
@@ -87,7 +90,7 @@
 <main id="main">
   <div class="wrap">
     <article class="prose">
-      <div class="meta"><span>운영 모두닷</span><span>최종 수정 2026-12-26</span><span>문의 contact@modudot.com</span></div>
+      <div class="meta"><span>운영 모두닷</span><span>최종 수정 2027-01-03</span><span>문의 contact@modudot.com</span></div>
 
       <h2>무엇을 하는 도구인가요?</h2>
       <p>모두닷 QR 툴은 링크·문구, Wi-Fi 접속 정보, 명함(vCard), 이메일·전화·문자 바로 걸기 링크를 QR 코드로 만드는 무료 웹 도구입니다. 모든 생성과 이미지 저장이 이용자의 브라우저 안에서만 이뤄져, Wi-Fi 비밀번호나 연락처를 서버에 올리지 않아도 됩니다. 생활·금융 계산기, 보안·네트워크 실무 툴킷, 이미지·PDF 도구, 엑셀·CSV 변환기를 함께 운영하는 모두닷 패밀리의 서비스입니다.</p>
@@ -99,12 +102,15 @@
         <li><strong>명함(vCard 3.0) QR</strong>: 이름·회사·직함·전화·이메일·웹사이트를 표준 vCard 3.0으로 담고 CRLF 줄바꿈, 75바이트 줄 접기, 쉼표·세미콜론 이스케이프를 적용합니다.</li>
         <li><strong>이메일 · 전화 · SMS QR</strong>: <code>mailto:</code>(제목·본문 UTF-8 인코딩), <code>tel:</code>, <code>SMSTO:번호:메시지</code> 형식의 바로 걸기 링크를 만듭니다.</li>
         <li><strong>디자인 설정과 저장</strong>: PNG 256·512·1024·2048px, SVG 벡터, 클립보드 이미지 복사, 여백(Quiet zone)·오류 복원 수준(L/M/Q/H)·전경/배경색과 저대비 경고.</li>
+        <li><strong>QR 포스터 만들기(poster.html)</strong>: 제목·부제·하단 안내 문구와 QR 내용(URL·텍스트·Wi-Fi)을 넣어 A4(210×297mm)·A5(148×210mm) 300dpi 인쇄용 포스터를 만듭니다. 템플릿 3종과 강조색을 고르고 인쇄·PDF 저장 또는 PNG로 내려받습니다.</li>
+        <li><strong>CSV·텍스트 일괄 QR(bulk.html)</strong>: 이름,내용 CSV나 줄 단위 텍스트, CSV·TXT 파일로 최대 200건의 QR 코드를 한 번에 만들어 프리뷰 썸네일을 확인한 뒤 ZIP 파일 하나로 내려받습니다. 오류 건수와 사유를 표시하고 파일명을 자동으로 안전하게 정리합니다.</li>
+        <li><strong>QR 이미지 판독기(scanner.html)</strong>: 사진·스크린샷·클립보드 이미지에 담긴 QR 코드를 브라우저 안에서 판독해 원문과 유형을 보여 줍니다. 브라우저 내장 BarcodeDetector를 먼저 쓰고, 지원하지 않으면 오픈소스 jsQR(Apache-2.0)로 판독합니다. 결과가 URL이면 피싱 안전 진단 링크로 이어집니다.</li>
       </ul>
 
       <h2>운영 원칙</h2>
       <ul>
         <li><strong>입력 내용 미전송</strong>: Wi-Fi 비밀번호·연락처·이메일·전화번호는 브라우저 메모리에서만 쓰이며 서버로 전송하거나 저장하지 않습니다.</li>
-        <li><strong>외부 CDN 의존 최소화</strong>: QR 인코딩은 MIT 라이선스 <code>qrcode-generator</code> 1.4.4를 저장소 안 <code>vendor/</code>에 포함해 사용하고, 페이로드 생성·색 대비 계산·SVG/PNG 렌더링은 모두 직접 구현했습니다. 페이지 광고(Google AdSense)만 별도 스크립트를 사용합니다.</li>
+        <li><strong>외부 CDN 의존 최소화</strong>: QR 인코딩은 MIT 라이선스 <code>qrcode-generator</code> 1.4.4를, QR 이미지 판독 폴백은 Apache-2.0 라이선스 <code>jsQR</code> 1.4.0을 저장소 안 <code>vendor/</code>에 포함해 사용하고, 페이로드 생성·색 대비 계산·SVG/PNG 렌더링·ZIP 합성은 모두 직접 구현했습니다. 페이지 광고(Google AdSense)만 별도 스크립트를 사용합니다.</li>
         <li><strong>표준 준수</strong>: QR 코드는 ISO/IEC 18004, Wi-Fi QR은 ZXing <code>WIFI:</code> 규격, 연락처는 RFC 2426 vCard 3.0 형식을 따릅니다.</li>
       </ul>
 
@@ -129,10 +135,11 @@
   </div>
   <div class="wrap footer-bottom">
     <span>© 2027 모두닷. 모든 도구는 무료로 제공됩니다.</span>
-    <span>최종 검토일 2027-01-02</span>
+    <span>최종 검토일 2027-01-03</span>
+    <span>문의 <a href="mailto:contact@modudot.com">contact@modudot.com</a></span>
     <span>모든 QR 코드 생성과 카드 합성은 이용자의 브라우저 안에서만 이뤄집니다.</span>
   </div>
 </footer>
-<script src="./pwa.js?v=18" defer></script>
+<script src="./pwa.js?v=19" defer></script>
 </body>
 </html>

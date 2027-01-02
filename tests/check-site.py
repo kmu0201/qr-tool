@@ -30,10 +30,11 @@ def norm(s):
 
 def main():
     print("== 파일 · 도메인 메타 ==")
-    required = ["index.html", "guide-wifi-qr.html", "about.html", "privacy.html", "terms.html", "404.html",
-                "styles.css", "core.js", "app.js", "favicon.svg", "CNAME", "robots.txt",
+    required = ["index.html", "poster.html", "bulk.html", "scanner.html", "guide-wifi-qr.html", "about.html", "privacy.html", "terms.html", "404.html",
+                "styles.css", "core.js", "app.js", "poster.js", "bulk.js", "scanner.js", "favicon.svg", "CNAME", "robots.txt",
                 "sitemap.xml", "ads.txt", "_config.yml", "README.md",
-                "vendor/qrcode-generator.js", "vendor/LICENSE-qrcode-generator.txt"]
+                "vendor/qrcode-generator.js", "vendor/LICENSE-qrcode-generator.txt",
+                "vendor/jsqr.js", "vendor/LICENSE-jsQR.txt", "vendor/README-jsQR.txt"]
     for f in required:
         check((ROOT / f).is_file(), f"{f} 존재")
     cfg = (ROOT / "_config.yml").read_text(encoding="utf-8") if (ROOT / "_config.yml").is_file() else ""
@@ -47,12 +48,15 @@ def main():
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text.strip() for e in st.findall(".//s:loc", ns)]
     lastmods = [e.text.strip() for e in st.findall(".//s:lastmod", ns)]
-    check(locs[0] == "https://qrtool.modudot.com/" and lastmods[0] == "2026-12-26", "sitemap 첫 URL·lastmod 2026-12-26")
+    check(locs[0] == "https://qrtool.modudot.com/" and lastmods[0] == "2027-01-03", "sitemap 첫 URL·lastmod 2027-01-03")
     check(all(u.startswith("https://qrtool.modudot.com/") for u in locs), "sitemap 모든 URL이 qrtool.modudot.com")
-    check(all(m == "2026-12-26" for m in lastmods), "sitemap 모든 lastmod 2026-12-26")
-    check(len(locs) == 5, f"sitemap URL 5개 ({len(locs)})")
+    check(all(m == "2027-01-03" for m in lastmods), "sitemap 모든 lastmod 2027-01-03")
+    check(len(locs) == 8, f"sitemap URL 8개 ({len(locs)})")
     guide_entry = [(u, m) for u, m in zip(locs, lastmods) if u == "https://qrtool.modudot.com/guide-wifi-qr.html"]
-    check(len(guide_entry) == 1 and guide_entry[0][1] == "2026-12-26", "sitemap에 guide-wifi-qr.html (lastmod 2026-12-26) 포함")
+    check(len(guide_entry) == 1 and guide_entry[0][1] == "2027-01-03", "sitemap에 guide-wifi-qr.html 포함(lastmod 2027-01-03)")
+    for slug in ("poster.html", "bulk.html", "scanner.html"):
+        entry = [(u, m) for u, m in zip(locs, lastmods) if u == f"https://qrtool.modudot.com/{slug}"]
+        check(len(entry) == 1 and entry[0][1] == "2027-01-03", f"sitemap에 {slug} (lastmod 2027-01-03) 포함")
 
     index = (ROOT / "index.html").read_text(encoding="utf-8")
     print("== index.html 메타·SEO·보안 위생 ==")
@@ -71,7 +75,7 @@ def main():
     srcs = re.findall(r'<script[^>]+src="([^"]+)"', index)
     allowed = [s for s in srcs if s.startswith("https://pagead2.googlesyndication.com/") or s.startswith("./")]
     check(srcs == allowed, f"외부 스크립트는 AdSense뿐 ({srcs})")
-    check("./vendor/qrcode-generator.js?v=18" in index and "./core.js?v=18" in index and "./app.js?v=18" in index and "./pwa.js?v=18" in index, "로컬 vendor·core·app·pwa ?v=18 로드")
+    check("./vendor/qrcode-generator.js?v=19" in index and "./core.js?v=19" in index and "./app.js?v=19" in index and "./pwa.js?v=19" in index, "로컬 vendor·core·app·pwa ?v=19 로드")
     check(not re.search(r'<link[^>]+rel="stylesheet"[^>]+href="https?://|href="https?://[^"]+"[^>]*rel="stylesheet"', index), "외부 CSS/CDN 링크 없음")
     check(not re.search(r'\son[a-z]+\s*=\s*"', index), "인라인 이벤트 핸들러 없음")
 
@@ -133,8 +137,10 @@ def main():
                            "https://networktool.modudot.com/"],
                   f"{f.name}: 서비스 링크 9개 순서(네트워크·보안 도구 맨 끝)")
         check(text.count('<details class="nav-tools">') == 1, f"{f.name}: 전체 도구 드롭다운 1개만 유지")
-        check(text.count('aria-current="page"') == (2 if f.name == 'guide-wifi-qr.html' else 1) and 'href="https://qrtool.modudot.com/" aria-current="page">QR 생성기</a>' in text,
+        check(text.count('aria-current="page"') == (2 if f.name in ('guide-wifi-qr.html', 'poster.html', 'bulk.html', 'scanner.html') else 1) and 'href="https://qrtool.modudot.com/" aria-current="page">QR 생성기</a>' in text,
               f"{f.name}: 현재 페이지 QR 생성기 표시")
+        check(all(f'href="./{slug}"' in text for slug in ('poster.html', 'bulk.html', 'scanner.html')),
+              f"{f.name}: 모바일 메뉴에 신규 3종 도구 링크 포함")
         check('<a class="brand" href="https://modudot.com/" aria-label="모두닷 홈">' in text and '<span class="brand-mark" aria-hidden="true">m</span>' in text,
               f"{f.name}: 헤더 브랜드 m 모두닷 → modudot.com")
         hdr = re.search(r'<header class="site-header">.*?</header>', text, re.S).group(0)
@@ -191,6 +197,100 @@ def main():
     gkorean = len(re.sub(r"\s+", "", norm(garticle.group(0) if garticle else "")))
     check(gkorean >= 1200, f"guide: 본문 분량 {gkorean}자 (≥1,200)")
 
+    print("== 신규 도구 3종 (poster · bulk · scanner) ==")
+    new_pages = {"poster.html": "poster", "bulk.html": "bulk", "scanner.html": "scanner"}
+    for pname, prefix in new_pages.items():
+        txt = (ROOT / pname).read_text(encoding="utf-8")
+        canonical = f"https://qrtool.modudot.com/{pname}"
+        check(f'<link rel="canonical" href="{canonical}">' in txt, f"{pname}: canonical")
+        check(f'property="og:url" content="{canonical}"' in txt, f"{pname}: og:url 일치")
+        check('property="og:type" content="website"' in txt, f"{pname}: og:type website")
+        for prop in ["og:site_name", "og:title", "og:description", "og:locale"]:
+            check(f'property="{prop}"' in txt, f"{pname}: {prop} 메타 존재")
+        check('name="twitter:card"' in txt, f"{pname}: twitter:card 메타")
+        check("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3354868182171200" in txt, f"{pname}: AdSense 스크립트 포함")
+        check('<meta name="google-adsense-account" content="ca-pub-3354868182171200">' in txt, f"{pname}: google-adsense-account 메타")
+        srcs2 = re.findall(r'<script[^>]+src="([^"]+)"', txt)
+        check(all(s.startswith("https://pagead2.googlesyndication.com/") or s.startswith("./") for s in srcs2),
+              f"{pname}: 외부 스크립트는 AdSense뿐 ({srcs2})")
+        check(not re.search(r'\son[a-z]+\s*=\s*"', txt), f"{pname}: 인라인 이벤트 핸들러 없음")
+        check('id="tool"' in txt and 'id="guide"' in txt and 'id="faq"' in txt, f"{pname}: 도구·가이드·FAQ 섹션")
+        check('type="radio"' in txt or 'type="checkbox"' in txt or 'type="file"' in txt, f"{pname}: 도구 입력 요소 존재")
+        if prefix in ("poster", "bulk"):
+            check('placeholder=' in txt and 'id="%s-sample"' % prefix in txt, f"{pname}: placeholder + 예시 넣기 버튼")
+        else:
+            check('id="scan-drop"' in txt and 'id="scan-file"' in txt, f"{pname}: 드롭존·파일 입력")
+        check(not re.search(r'id="%s-(?:title|url|subtitle|footer|input)"[^>]*value="[^"]+"' % prefix, txt), f"{pname}: 기본 입력칸 빈 칸(value 미리 채움 없음)")
+        ld_scripts2 = re.findall(r'<script type="application/ld\+json">(.*?)</script>', txt, re.S)
+        check(len(ld_scripts2) == 1, f"{pname}: JSON-LD 스크립트 1개")
+        ld2 = json.loads(ld_scripts2[0])
+        graph2 = ld2.get("@graph", [])
+        types2 = [x.get("@type") for x in graph2]
+        check("WebApplication" in types2 and "BreadcrumbList" in types2 and "FAQPage" in types2,
+              f"{pname}: JSON-LD WebApplication·BreadcrumbList·FAQPage {types2}")
+        faq2 = next(x for x in graph2 if x.get("@type") == "FAQPage")
+        qs2 = faq2["mainEntity"]
+        check(len(qs2) >= 4, f"{pname}: FAQPage 질문 {len(qs2)}개 (≥4)")
+        check(all(q["acceptedAnswer"]["text"].strip() for q in qs2), f"{pname}: 모든 FAQ 답변 비어 있지 않음")
+        vis2 = re.findall(r'<details class="faq-item">\s*<summary>(.*?)</summary>\s*<div class="faq-a"><p>(.*?)</p></div>', txt, re.S)
+        check(len(vis2) == len(qs2), f"{pname}: 화면 FAQ 개수 == JSON-LD ({len(vis2)}/{len(qs2)})")
+        match2 = True
+        for (vq, va), lq in zip(vis2, qs2):
+            if norm(vq) != lq["name"].strip() or norm(va) != lq["acceptedAnswer"]["text"].strip():
+                match2 = False
+                print("    불일치:", norm(vq)[:40], "|", lq["name"][:40])
+        check(match2, f"{pname}: 화면 FAQ 문구 == FAQPage JSON-LD 문구")
+        sec2 = re.search(r'<section[^>]+id="guide".*?</section>', txt, re.S).group(0) + " " + re.search(r'<section[^>]+id="faq".*?</section>', txt, re.S).group(0)
+        chars2 = len(re.sub(r"\s+", "", norm(sec2)))
+        check(chars2 >= 1500, f"{pname}: 가이드+FAQ 본문 분량 {chars2}자 (≥1,500)")
+        slots2 = re.findall(r'<div class="ad-slot" data-ad-slot="([a-z0-9-]+)" aria-hidden="true"></div>', txt)
+        expect2 = {f"{prefix}-top", f"{prefix}-after-result", f"{prefix}-bottom"}
+        check(len(slots2) == len(expect2) and set(slots2) == expect2, f"{pname}: 표준 .ad-slot {len(expect2)}개 {sorted(slots2)}")
+        check(txt.count('<div class="ad-slot"') == len(slots2), f"{pname}: .ad-slot 이 모두 빈 사전 예약 컨테이너")
+        top_i = txt.index(f'data-ad-slot="{prefix}-top"')
+        ar_i = txt.index(f'data-ad-slot="{prefix}-after-result"')
+        bot_i = txt.index(f'data-ad-slot="{prefix}-bottom"')
+        check(txt.index('id="main"') < top_i < txt.index('id="tool"'), f"{pname}: top 슬롯이 도구 앞")
+        check(txt.index('id="tool"') < txt.index('</section>', txt.index('id="tool"')) < ar_i < txt.index('id="guide"'),
+              f"{pname}: after-result 슬롯이 도구 섹션 뒤·가이드 앞")
+        check(txt.index('</section>', txt.index('id="faq"')) < bot_i < txt.index('</main>'), f"{pname}: bottom 슬롯이 FAQ 뒤·main 안")
+        for href, label in [("https://seotool.modudot.com/", "UTM 추적 링크 빌더"),
+                            ("https://imagetool.modudot.com/favicon.html", "파비콘 생성기"),
+                            ("https://imagetool.modudot.com/watermark.html", "이미지 워터마크")]:
+            check(f'href="{href}"' in txt and f'>{label}</a>' in txt, f"{pname}: 문맥 상호 링크 {label}")
+        check(txt.count('class="context-links"') == 1 and 'class="context-links-title">함께 쓰면 좋은 도구<' in txt, f"{pname}: 문맥 상호 링크 1줄 카드 1개")
+        check("최종 검토일 2027-01-03" in txt and "© 2027 모두닷." in txt and "© 2026" not in txt, f"{pname}: © 2027 · 최종 검토일 2027-01-03")
+        check("?v=18" not in txt and "?v=19" in txt, f"{pname}: ?v=19 캐시 버스팅")
+        others = [s for s in ("index.html", "poster.html", "bulk.html", "scanner.html", "guide-wifi-qr.html") if s != pname]
+        check(all((f'href="./{o}"' in txt or (o == "index.html" and 'href="./index.html#tool"' in txt)) for o in others), f"{pname}: 내부 도구 링크 포함")
+
+    poster_html = (ROOT / "poster.html").read_text(encoding="utf-8")
+    for eid in ["poster-title", "poster-subtitle", "poster-footer", "poster-url", "poster-wifi-ssid", "poster-paper", "poster-template", "poster-accent", "poster-sample", "poster-clear", "poster-preview", "poster-empty", "poster-info", "poster-warnings", "poster-print", "poster-download", "poster-print-root", "poster-print-img"]:
+        check(f'id="{eid}"' in poster_html, f"poster.html: 요소 #{eid} 존재")
+    check(poster_html.count('name="poster-type"') == 2, "poster.html: 내용 유형 라디오 2개")
+    check(all(t in poster_html for t in ("화이트 클래식", "컬러 밴드", "딥 네이비")), "poster.html: 템플릿 3종")
+    check(all(mm in poster_html for mm in ("210×297mm", "148×210mm")), "poster.html: A4·A5 용지 크기")
+    bulk_html = (ROOT / "bulk.html").read_text(encoding="utf-8")
+    for eid in ["bulk-input", "bulk-file", "bulk-auto-https", "bulk-size", "bulk-ecc", "bulk-sample", "bulk-clear", "bulk-summary", "bulk-errors", "bulk-grid", "bulk-empty", "bulk-download", "bulk-status"]:
+        check(f'id="{eid}"' in bulk_html, f"bulk.html: 요소 #{eid} 존재")
+    check('accept=".csv,.txt,text/csv,text/plain"' in bulk_html, "bulk.html: CSV·TXT 파일 입력 accept")
+    check("최대 200건" in bulk_html, "bulk.html: 최대 200건 안내")
+    scanner_html = (ROOT / "scanner.html").read_text(encoding="utf-8")
+    for eid in ["scan-drop", "scan-file", "scan-pick", "scan-paste", "scan-clear", "scan-preview", "scan-empty", "scan-error", "scan-result", "scan-type", "scan-meta", "scan-text", "scan-url-box", "scan-phish-link", "scan-copy"]:
+        check(f'id="{eid}"' in scanner_html, f"scanner.html: 요소 #{eid} 존재")
+    check('accept="image/*"' in scanner_html, "scanner.html: 이미지 파일 입력 accept")
+    check('id="scan-phish-link" href="https://networktool.modudot.com/phishing-check.html"' in scanner_html and 'target="_blank"' in scanner_html and 'rel="noopener noreferrer"' in scanner_html,
+          "scanner.html: 피싱 안전 진단 링크")
+    check('./vendor/jsqr.js?v=19' in scanner_html and './scanner.js?v=19' in scanner_html and './core.js?v=19' in scanner_html,
+          "scanner.html: core·vendor jsqr·scanner.js ?v=19 로드")
+    check("BarcodeDetector" in scanner_html and "jsQR" in scanner_html, "scanner.html: BarcodeDetector + jsQR 폴백 안내")
+    check('./vendor/qrcode-generator.js?v=19' in poster_html and './poster.js?v=19' in poster_html and './core.js?v=19' in poster_html,
+          "poster.html: vendor·core·poster.js ?v=19 로드")
+    check('./vendor/qrcode-generator.js?v=19' in bulk_html and './bulk.js?v=19' in bulk_html and './core.js?v=19' in bulk_html,
+          "bulk.html: vendor·core·bulk.js ?v=19 로드")
+    check('id="more-tools"' in index and all(f'href="./{slug}"' in index for slug in ("poster.html", "bulk.html", "scanner.html")),
+          "index: 홈 카드(더 많은 QR 도구)에 신규 3종 링크")
+
     print("== FAQ · JSON-LD · 본문 분량 ==")
     ld_scripts = re.findall(r'<script type="application/ld\+json">(.*?)</script>', index, re.S)
     check(len(ld_scripts) == 1, "JSON-LD 스크립트 1개")
@@ -231,17 +331,23 @@ def main():
           "index 푸터에 문의 메일 링크 mailto:contact@modudot.com")
 
     print("== JS 보안 위생 ==")
-    for f in ["app.js", "core.js"]:
+    for f in ["app.js", "core.js", "poster.js", "bulk.js", "scanner.js"]:
         js = (ROOT / f).read_text(encoding="utf-8")
         check(not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write", js), f"{f}: HTML 주입 API 미사용")
+        check("eval(" not in js and "new Function" not in js, f"{f}: eval/new Function 없음")
+    for f in ["poster.js", "bulk.js", "scanner.js"]:
+        js = (ROOT / f).read_text(encoding="utf-8")
+        check("localStorage" not in js and "sessionStorage" not in js, f"{f}: 로컬 저장소 미사용")
+        check("fetch(" not in js and "XMLHttpRequest" not in js and "sendBeacon" not in js, f"{f}: 파일 전송 API 없음")
     app_js = (ROOT / "app.js").read_text(encoding="utf-8")
     check("textContent" in app_js and "createElement" in app_js, "app.js: createElement + textContent 사용")
     check("createElementNS" in app_js and "XMLSerializer" in app_js, "app.js: SVG를 DOM API로 생성")
-    check("eval(" not in app_js and "new Function" not in app_js, "app.js: eval/new Function 없음")
     check("localStorage" not in app_js and "localStorage" not in (ROOT / "core.js").read_text(encoding="utf-8"), "로컬 저장소 미사용")
     check("sessionStorage" not in app_js, "sessionStorage 미사용")
     check("fetch(" not in app_js and "XMLHttpRequest" not in app_js and "sendBeacon" not in app_js, "app.js: 파일 전송 API 없음")
     check("fetch(" not in (ROOT / "core.js").read_text(encoding="utf-8"), "core.js: 네트워크 미사용")
+    check("textContent" in (ROOT / "bulk.js").read_text(encoding="utf-8") and "createElement" in (ROOT / "bulk.js").read_text(encoding="utf-8"), "bulk.js: createElement + textContent 사용")
+    check("textContent" in (ROOT / "scanner.js").read_text(encoding="utf-8") and "createElement" in (ROOT / "scanner.js").read_text(encoding="utf-8"), "scanner.js: createElement + textContent 사용")
     core_js = (ROOT / "core.js").read_text(encoding="utf-8")
     for needle, label in [
         ("WIFI:T:", "core.js: Wi-Fi 표준 형식"),
@@ -255,6 +361,11 @@ def main():
         ("contrastRatio", "core.js: 색 대비 계산"),
         ("sanitizeFilename", "core.js: 파일명 정리"),
         ("MAX_BYTE_CAPACITY", "core.js: 최대 용량 표"),
+        ("parseBulkInput", "core.js: CSV·텍스트 일괄 파서"),
+        ("createZipBlob", "core.js: 로컬 ZIP 생성"),
+        ("crc32", "core.js: CRC32"),
+        ("classifyQRPayload", "core.js: 판독 결과 분류"),
+        ("BULK_MAX_ITEMS = 200", "core.js: 최대 200건 상수"),
     ]:
         check(needle in core_js, label)
     check("qrcode(0," in core_js or "global.qrcode(0" in core_js, "core.js: QR 버전 자동 선택(typeNumber 0)")
@@ -267,6 +378,13 @@ def main():
     check("innerHTML" not in vendor and "fetch(" not in vendor, "vendor: HTML 주입·네트워크 미사용")
     lic = (ROOT / "vendor/LICENSE-qrcode-generator.txt").read_text(encoding="utf-8")
     check("MIT License" in lic and "Kazuhiko Arase" in lic, "vendor 라이선스 파일")
+    jsqr = (ROOT / "vendor/jsqr.js").read_text(encoding="utf-8")
+    check("jsQR" in jsqr and "webpackUniversalModuleDefinition" in jsqr or "jsQR" in jsqr, "vendor: jsQR 라이브러리 포함")
+    check("innerHTML" not in jsqr and "fetch(" not in jsqr and "XMLHttpRequest" not in jsqr, "vendor jsQR: HTML 주입·네트워크 미사용")
+    lic_jsqr = (ROOT / "vendor/LICENSE-jsQR.txt").read_text(encoding="utf-8")
+    check("Apache License" in lic_jsqr and "Version 2.0" in lic_jsqr, "vendor: jsQR Apache-2.0 라이선스 파일")
+    readme_jsqr = (ROOT / "vendor/README-jsQR.txt").read_text(encoding="utf-8")
+    check("jsQR" in readme_jsqr and "Apache License 2.0" in readme_jsqr and "github.com/cozmo/jsQR" in readme_jsqr, "vendor: jsQR 출처·버전 고지")
 
     print("== 보조 페이지 정책 문구 ==")
     privacy = (ROOT / "privacy.html").read_text(encoding="utf-8")
@@ -277,7 +395,7 @@ def main():
     check("qrcode-generator" in about and "1200×1600" in about, "about: 인코더·카드 안내")
 
     print("== 광고 슬롯 사전 예약 · 최종 검토일 · 문맥 상호 링크 ==")
-    content_pages = ["index.html", "guide-wifi-qr.html"]
+    content_pages = ["index.html", "guide-wifi-qr.html", "poster.html", "bulk.html", "scanner.html"]
     policy_pages = ["about.html", "privacy.html", "terms.html"]
     context_links = [
         ("https://seotool.modudot.com/", "UTM 추적 링크 빌더"),
@@ -287,26 +405,32 @@ def main():
     for pname in content_pages:
         txt = (ROOT / pname).read_text(encoding="utf-8")
         slots = re.findall(r'<div class="ad-slot" data-ad-slot="([a-z0-9-]+)" aria-hidden="true"></div>', txt)
-        prefix = "index" if pname == "index.html" else "guide-wifi-qr"
-        expect = {f"{prefix}-top", f"{prefix}-after-result", f"{prefix}-bottom"} if pname == "index.html" else {f"{prefix}-top", f"{prefix}-bottom"}
+        prefix = {"index.html": "index", "guide-wifi-qr.html": "guide-wifi-qr", "poster.html": "poster", "bulk.html": "bulk", "scanner.html": "scanner"}[pname]
+        three_slots = pname in ("index.html", "poster.html", "bulk.html", "scanner.html")
+        expect = {f"{prefix}-top", f"{prefix}-after-result", f"{prefix}-bottom"} if three_slots else {f"{prefix}-top", f"{prefix}-bottom"}
         check(len(slots) == len(expect) and set(slots) == expect, f"{pname}: 표준 .ad-slot {len(expect)}개 {sorted(slots)}")
         check(txt.count('<div class="ad-slot"') == len(slots), f"{pname}: .ad-slot 이 모두 빈 사전 예약 컨테이너")
         if pname == "index.html":
             ar = txt.index('data-ad-slot="index-after-result"')
             check(txt.index('id="tool"') < txt.index('</section>', txt.index('id="tool"')) < ar < txt.index('id="guide"'),
                   "index: after-result 슬롯이 도구 섹션 뒤·가이드 앞")
-        else:
+        elif pname == "guide-wifi-qr.html":
             check(txt.index('id="main"') < txt.index('data-ad-slot="guide-wifi-qr-top"') < txt.index('<article class="prose">'), "guide: top 슬롯이 본문 앞")
             check(txt.index('</article>') < txt.index('data-ad-slot="guide-wifi-qr-bottom"') < txt.index('</main>'), "guide: bottom 슬롯이 본문 뒤")
+        else:
+            check(txt.index('id="main"') < txt.index(f'data-ad-slot="{prefix}-top"') < txt.index('id="tool"'), f"{pname}: top 슬롯이 도구 앞")
+            check(txt.index('id="tool"') < txt.index('</section>', txt.index('id="tool"')) < txt.index(f'data-ad-slot="{prefix}-after-result"') < txt.index('id="guide"'),
+                  f"{pname}: after-result 슬롯이 도구 섹션 뒤·가이드 앞")
+            check(txt.index('</section>', txt.index('id="faq"')) < txt.index(f'data-ad-slot="{prefix}-bottom"') < txt.index('</main>'), f"{pname}: bottom 슬롯이 FAQ 뒤")
         for href, label in context_links:
             check(f'href="{href}"' in txt and f'>{label}</a>' in txt, f"{pname}: 문맥 상호 링크 {label}")
         check(txt.count('class="context-links"') == 1 and 'class="context-links-title">함께 쓰면 좋은 도구<' in txt, f"{pname}: 문맥 상호 링크 1줄 카드 1개")
-        check("최종 검토일 2027-01-02" in txt and "© 2027 모두닷." in txt and "© 2026" not in txt, f"{pname}: © 2027 · 최종 검토일 2027-01-02")
-        check("?v=16" not in txt and "?v=18" in txt, f"{pname}: ?v=18 캐시 버스팅")
+        check("최종 검토일 2027-01-03" in txt and "© 2027 모두닷." in txt and "© 2026" not in txt, f"{pname}: © 2027 · 최종 검토일 2027-01-03")
+        check("?v=18" not in txt and "?v=19" in txt, f"{pname}: ?v=19 캐시 버스팅")
     for pname in policy_pages:
         txt = (ROOT / pname).read_text(encoding="utf-8")
         check('class="ad-slot"' not in txt, f"{pname}: 정책 페이지 광고 슬롯 0개")
-        check("최종 검토일 2027-01-02" in txt and "© 2027 모두닷." in txt and "© 2026" not in txt, f"{pname}: © 2027 · 최종 검토일 2027-01-02")
+        check("최종 검토일 2027-01-03" in txt and "© 2027 모두닷." in txt and "© 2026" not in txt, f"{pname}: © 2027 · 최종 검토일 2027-01-03")
     css_ad = (ROOT / "styles.css").read_text(encoding="utf-8")
     check(".ad-slot { margin: 26px 0; }" in css_ad and ".ad-slot:empty { display: none; }" in css_ad, "CSS: .ad-slot 여백 26px · 빈 슬롯 완전 숨김")
     ad_i = css_ad.find(".ad-slot:not(:empty) {")
@@ -314,18 +438,23 @@ def main():
     check(ad_i != -1 and "min-height: 90px;" in ad_block and 'content: "광고";' in css_ad, "CSS: 승인 후 광고 삽입 시 min-height 90px · 상단 광고 라벨")
     check("@media print { .ad-slot { display: none !important; } }" in css_ad, "CSS: 인쇄 시 광고 슬롯 숨김")
     check(".context-links {" in css_ad and ".context-links a {" in css_ad, "CSS: 문맥 상호 링크 카드")
+    check(".poster-print-root { display: none; }" in css_ad and "body > *:not(.poster-print-root) { display: none !important; }" in css_ad
+          and ".poster-print-root.paper-a5 img { width: 148mm; height: 210mm; }" in css_ad, "CSS: 포스터 인쇄 전용 영역·A4/A5 @media print 규칙")
+    check(".tool-cards {" in css_ad and ".tool-card {" in css_ad and ".bulk-grid {" in css_ad and ".scan-drop {" in css_ad, "CSS: 홈 카드·일괄 그리드·판독기 드롭존 스타일")
 
     print("== PWA (오프라인 캐시 · 개별 앱 설치 UI 없음) ==")
     check(not (ROOT / "manifest.json").exists(), "PWA: 개별 manifest.json 없음")
     check(all((ROOT / f).is_file() for f in ["icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png"]), "PWA: 아이콘·파비콘 파일 유지")
     sw_js = (ROOT / "sw.js").read_text(encoding="utf-8") if (ROOT / "sw.js").is_file() else ""
-    check("const VERSION = 'v18';" in sw_js, "PWA sw.js: VERSION v18")
+    check("const VERSION = 'v19';" in sw_js, "PWA sw.js: VERSION v19")
     pwa_core = re.findall(r"'\./[^']*'", sw_js.split("const CORE = [")[1].split("];")[0]) if "const CORE = [" in sw_js else []
     check(len(pwa_core) >= 10 and all(c == "'./'" or (ROOT / c.strip("'").split("?")[0].lstrip("./")).exists() for c in pwa_core),
           f"PWA sw.js: 프리캐시 CORE {len(pwa_core)}개 모두 로컬 파일 존재")
-    check("'./guide-wifi-qr.html'" in pwa_core, "PWA sw.js: 프리캐시 CORE에 guide-wifi-qr.html 포함")
-    check("'./styles.css?v=18'" in pwa_core and "'./app.js?v=18'" in pwa_core and "'./pwa.js?v=18'" in pwa_core,
-          "PWA sw.js: CORE CSS·JS ?v=18 버전 일치")
+    check(all(f"'./{slug}'" in pwa_core for slug in ("guide-wifi-qr.html", "poster.html", "bulk.html", "scanner.html")), "PWA sw.js: 프리캐시 CORE에 가이드·신규 3종 HTML 포함")
+    check("'./styles.css?v=19'" in pwa_core and "'./app.js?v=19'" in pwa_core and "'./pwa.js?v=19'" in pwa_core
+          and "'./poster.js?v=19'" in pwa_core and "'./bulk.js?v=19'" in pwa_core and "'./scanner.js?v=19'" in pwa_core
+          and "'./vendor/jsqr.js?v=19'" in pwa_core,
+          "PWA sw.js: CORE CSS·JS·vendor ?v=19 버전 일치")
     check("request.destination === 'style'" in sw_js and "request.destination === 'script'" in sw_js and "isCode" in sw_js,
           "PWA sw.js: CSS·JS network-first")
     check("./manifest.json" not in sw_js and "manifest.json" not in sw_js.split("const CORE = [")[1].split("];")[0],
@@ -338,7 +467,7 @@ def main():
     check("navMobileToggle" in pwa_js and "https://modudot.com/install" in pwa_js
           and "pwaInstallBtn" not in pwa_js and "beforeinstallprompt" not in pwa_js and "pwaInstallBar" not in pwa_js,
           "PWA pwa.js: 모바일 메뉴 로직 · 옛 설치 버튼/팝업 로직 제거(설치 링크는 /install)")
-    for pname in ['index.html', 'guide-wifi-qr.html', 'about.html', 'privacy.html', 'terms.html']:
+    for pname in ['index.html', 'guide-wifi-qr.html', 'poster.html', 'bulk.html', 'scanner.html', 'about.html', 'privacy.html', 'terms.html']:
         body = (ROOT / pname).read_text(encoding="utf-8")
         check(not ('rel="manifest"' in body or 'apple-mobile-web-app' in body or 'pwaInstallBar' in body
                    or 'pwa-install-bar' in body),
@@ -347,8 +476,8 @@ def main():
               and 'id="pwaInstallBtn"' not in body and 'id="pwaInstallTip"' not in body,
               f"PWA {pname}: 헤더 설치 링크 1개(/install)·옛 숨김 버튼/안내 패널 제거")
         check('<link rel="apple-touch-icon" href="./apple-touch-icon.png">' in body
-              and '<script src="./pwa.js?v=18" defer></script>' in body,
-              f"PWA {pname}: apple 아이콘·pwa.js 연결 유지")
+              and '<script src="./pwa.js?v=19" defer></script>' in body,
+              f"PWA {pname}: apple 아이콘·pwa.js ?v=19 연결 유지")
 
     # 통일 헤더: 모두닷 홈과 같은 유리 네이비 1줄 (기존 2단 헤더 제거)
     css = (ROOT / "styles.css").read_text(encoding="utf-8")
@@ -373,7 +502,7 @@ def main():
     check("#tool, #guide, #faq { scroll-margin-top: 76px; }" in css, "앵커 섹션 scroll-margin-top 76px")
     old_year = [f.name for f in list(ROOT.glob("*.html")) if '© 2026' in f.read_text(encoding="utf-8")]
     check(not old_year, f"© 2026 잔존 없음 {old_year}")
-    check(all('© 2027' in (ROOT / p).read_text(encoding='utf-8') for p in ['index.html', 'guide-wifi-qr.html', 'about.html', 'privacy.html', 'terms.html']), "© 2027 모든 페이지")
+    check(all('© 2027' in (ROOT / p).read_text(encoding='utf-8') for p in ['index.html', 'poster.html', 'bulk.html', 'scanner.html', 'guide-wifi-qr.html', 'about.html', 'privacy.html', 'terms.html']), "© 2027 모든 페이지")
     check(".nav-mobile-toggle {" in css and ".nav-more-menu {" in css and "min-height: 54px;" in css, "모바일 ≡ 시트 스타일")
     check(".faq-more > summary" in css and ".faq-more-list {" in css, "FAQ 더보기 접기 CSS(.faq-more) 존재")
     stale_files = [f.name for f in list(ROOT.glob("*.html")) + list(ROOT.glob("*.css")) + list(ROOT.glob("*.js")) if re.search(r"[A-Za-z0-9._%+-]+@naver\.com", f.read_text(encoding="utf-8"))]
@@ -382,6 +511,25 @@ def main():
     check("'QR 코드 — 모두닷 QR 툴'" in app_src and "'모두닷 · QR 툴'" in app_src
           and "'모두닷 QR 툴 · qrtool.modudot.com'" in app_src and 'modudot QR 툴' not in app_src,
           "생성물(SVG title·Wi-Fi 카드) 브랜드 모두닷 표기 통일")
+    check("ck-note" in pwa_js and "cookieNotice" in pwa_js and ".ck-note {" in css, "쿠키 고지(.ck-note) pwa.js 주입·CSS 유지")
+
+    print("== 개인정보 패턴 0건 (소스 전체) ==")
+    patterns = ["010-" + "3110" + "-4328", "3110" + "4328", "김" + "민욱", "940" + "201",
+                "1994-" + "02-01", "파이오" + "링크", "씨엠" + "티", "blueeyes" + "gt"]
+    text_ext = {".html", ".js", ".css", ".md", ".py", ".xml", ".txt", ".yml", ".yaml", ".json"}
+    hits = []
+    for f in sorted(ROOT.rglob("*")):
+        if not f.is_file() or ".git" in f.parts:
+            continue
+        if f.suffix.lower() not in text_ext:
+            continue
+        content = f.read_text(encoding="utf-8", errors="ignore")
+        for pat in patterns:
+            if pat in content:
+                hits.append(f"{f.relative_to(ROOT)}:{pat[:3]}…")
+    check(not hits, f"개인정보 8개 패턴 0건 {hits}")
+    check("010-1234-5678" in index and "example.com" in index, "더미 예시(010-1234-5678·example.com)만 사용")
+
 
     print(f"\n결과: {checks - len(errors)}/{checks} 통과")
     if errors:

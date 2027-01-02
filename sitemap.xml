@@ -2,31 +2,49 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://qrtool.modudot.com/</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://qrtool.modudot.com/poster.html</loc>
+    <lastmod>2027-01-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://qrtool.modudot.com/bulk.html</loc>
+    <lastmod>2027-01-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://qrtool.modudot.com/scanner.html</loc>
+    <lastmod>2027-01-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://qrtool.modudot.com/guide-wifi-qr.html</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://qrtool.modudot.com/about.html</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://qrtool.modudot.com/privacy.html</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://qrtool.modudot.com/terms.html</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

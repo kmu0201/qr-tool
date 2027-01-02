@@ -470,6 +470,339 @@
     return { total: total, quiet: q, cell: cell, size: size, requested: req };
   }
 
+  /* ---------- 판독 결과 분류 (QR 이미지 판독기) ---------- */
+
+  function classifyQRPayload(text) {
+    var s = str(text).trim();
+    if (!s) return { kind: 'empty', label: '빈 내용', isUrl: false };
+    if (/^WIFI:/i.test(s)) return { kind: 'wifi', label: 'Wi-Fi 접속 정보', isUrl: false };
+    if (/^BEGIN:VCARD/i.test(s)) return { kind: 'vcard', label: '연락처(vCard)', isUrl: false };
+    if (/^mailto:/i.test(s)) return { kind: 'email', label: '이메일', isUrl: false };
+    if (/^tel:/i.test(s)) return { kind: 'tel', label: '전화번호', isUrl: false };
+    if (/^SMSTO:/i.test(s)) return { kind: 'sms', label: '문자 메시지', isUrl: false };
+    if (/^(?:javascript|data|vbscript|file):/i.test(s)) {
+      return { kind: 'danger', label: '위험한 주소 형식', isUrl: false, dangerous: true };
+    }
+    if (/^https?:\/\//i.test(s) && !/\s/.test(s)) {
+      return { kind: 'url', label: '웹 링크(URL)', isUrl: true, url: s };
+    }
+    if (looksLikeBareUrl(s)) {
+      return { kind: 'url', label: '웹 링크(URL)', isUrl: true, url: 'https://' + s };
+    }
+    return { kind: 'text', label: '일반 텍스트', isUrl: false };
+  }
+
+  /* ---------- 일괄 생성 (CSV/텍스트) ---------- */
+
+  var BULK_MAX_ITEMS = 200;
+
+  /* CSV 한 줄 파싱 — 큰따옴표로 감싼 필드와 "" 이스케이프 지원 */
+  function parseCsvLine(line) {
+    var out = [];
+    var cur = '';
+    var inQuotes = false;
+    var s = str(line);
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (inQuotes) {
+        if (ch === '"') {
+          if (s.charAt(i + 1) === '"') { cur += '"'; i++; }
+          else inQuotes = false;
+        } else {
+          cur += ch;
+        }
+      } else if (ch === '"' && cur === '') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        out.push(cur);
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur);
+    return out;
+  }
+
+  function looksLikeUrlInput(value) {
+    var s = cleanLine(value);
+    if (!s) return false;
+    if (/^https?:\/\//i.test(s) && !/\s/.test(s)) return true;
+    return looksLikeBareUrl(s);
+  }
+
+  /* 텍스트 입력 → { entries, errors, errorCount, ... }. 줄 단위 또는 CSV(이름,내용) 지원 */
+  function parseBulkInput(text, options) {
+    var o = options || {};
+    var max = parseInt(o.max, 10);
+    if (!isFinite(max) || max < 1) max = BULK_MAX_ITEMS;
+    if (max > BULK_MAX_ITEMS) max = BULK_MAX_ITEMS;
+    var ecc = normalizeEcc(o.ecc || 'M');
+    var autoHttpsOn = o.autoHttps !== false;
+    var capacity = MAX_BYTE_CAPACITY[ecc];
+    var raw = str(text).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    var lines = raw.split('\n');
+    var entries = [];
+    var errors = [];
+    var headerSkipped = false;
+    var headerChecked = false;
+    var emptyLines = 0;
+    var overLimit = 0;
+    for (var i = 0; i < lines.length; i++) {
+      var lineNo = i + 1;
+      var line = lines[i].trim();
+      if (!line) { emptyLines += 1; continue; }
+      if (!headerChecked) {
+        headerChecked = true;
+        var hf = parseCsvLine(line);
+        if (hf.length >= 2 &&
+            /^(?:이름|제목|파일명|name|title|filename)$/i.test(hf[0].trim()) &&
+            /^(?:내용|링크|주소|url|link|content|text|qr|data)$/i.test(hf[1].trim())) {
+          headerSkipped = true;
+          continue;
+        }
+      }
+      var fields = parseCsvLine(line);
+      var name = '';
+      var content = '';
+      if (fields.length >= 2) {
+        name = fields[0].trim();
+        content = fields.slice(1).join(',').trim();
+      } else {
+        content = fields[0].trim();
+      }
+      if (!content) {
+        errors.push({ line: lineNo, reason: 'empty_content', message: '내용이 비어 있습니다.', text: line });
+        continue;
+      }
+      if (/^(?:javascript|data|vbscript|file):/i.test(content)) {
+        errors.push({ line: lineNo, reason: 'dangerous_scheme', message: 'javascript:·data: 같은 위험한 주소 형식은 넣을 수 없습니다.', text: line });
+        continue;
+      }
+      if (entries.length >= max) {
+        overLimit += 1;
+        continue;
+      }
+      var payload = content;
+      if (autoHttpsOn && looksLikeBareUrl(content)) payload = 'https://' + content;
+      var bytes = byteLength(payload);
+      if (bytes > capacity) {
+        errors.push({ line: lineNo, reason: 'too_long', message: '내용이 너무 깁니다(' + bytes + '바이트, 오류 복원 ' + ecc + ' 최대 ' + capacity + '바이트).', text: line });
+        continue;
+      }
+      entries.push({
+        index: entries.length + 1,
+        line: lineNo,
+        name: name,
+        content: content,
+        payload: payload,
+        bytes: bytes,
+        kind: isUrlLike(payload) ? 'url' : 'text'
+      });
+    }
+    if (overLimit > 0) {
+      errors.push({ line: 0, reason: 'over_limit', message: '최대 ' + max + '건을 넘어 ' + overLimit + '건은 제외했습니다.', count: overLimit });
+    }
+    var errorCount = 0;
+    for (var e = 0; e < errors.length; e++) errorCount += errors[e].count || 1;
+    return {
+      ok: entries.length > 0,
+      entries: entries,
+      errors: errors,
+      errorCount: errorCount,
+      overLimit: overLimit,
+      headerSkipped: headerSkipped,
+      emptyLines: emptyLines,
+      max: max,
+      ecc: ecc
+    };
+  }
+
+  function padNumber(n, width) {
+    var s = String(n);
+    while (s.length < width) s = '0' + s;
+    return s;
+  }
+
+  /* 같은 이름은 -2, -3 … 으로 중복을 피하고 길이를 제한한다 */
+  function ensureUniqueName(name, used, maxLen) {
+    var limit = maxLen || 120;
+    var base = str(name) || 'file';
+    var extMatch = base.match(/(\.[^.\/\\]+)$/);
+    var ext = extMatch ? extMatch[1] : '';
+    var stem = ext ? base.slice(0, base.length - ext.length) : base;
+    if (stem.length + ext.length > limit) stem = stem.slice(0, Math.max(1, limit - ext.length));
+    var candidate = stem + ext;
+    if (!used) return candidate;
+    var has = (typeof used.has === 'function')
+      ? function (k) { return used.has(k); }
+      : function (k) { return hasOwn.call(used, k); };
+    var add = (typeof used.add === 'function')
+      ? function (k) { used.add(k); }
+      : function (k) { used[k] = true; };
+    var out = candidate;
+    var n = 2;
+    while (has(out)) {
+      var suffix = '-' + n;
+      var cut = Math.max(1, limit - ext.length - suffix.length);
+      out = stem.slice(0, cut) + suffix + ext;
+      n += 1;
+    }
+    add(out);
+    return out;
+  }
+
+  /* CSV 이름 → 안전한 PNG 파일명. 이름이 없으면 qr-001.png */
+  function buildBulkFilename(entry, index, used) {
+    var e = entry || {};
+    var stem = '';
+    if (e.name) {
+      stem = sanitizeFilename(e.name, '').replace(/\.(?:png|svg)$/i, '');
+      if (stem.length > 60) stem = stem.slice(0, 60).replace(/[.\- ]+$/g, '');
+    }
+    if (!stem) stem = 'qr-' + padNumber((parseInt(index, 10) || 0) + 1, 3);
+    return ensureUniqueName(stem + '.png', used, 100);
+  }
+
+  /* ---------- ZIP (무압축 store, 외부 라이브러리 없음) ---------- */
+
+  var CRC_TABLE = null;
+
+  function crc32(bytes) {
+    if (!CRC_TABLE) {
+      CRC_TABLE = new Uint32Array(256);
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        CRC_TABLE[n] = c >>> 0;
+      }
+    }
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function encodeUtf8(text) {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(str(text));
+    var s = str(text);
+    var out = [];
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c >= 0xD800 && c <= 0xDBFF && i + 1 < s.length) {
+        var c2 = s.charCodeAt(i + 1);
+        if (c2 >= 0xDC00 && c2 <= 0xDFFF) { c = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00); i++; }
+      }
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xC0 | (c >> 6), 0x80 | (c & 63));
+      else if (c < 0x10000) out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      else out.push(0xF0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    }
+    return new Uint8Array(out);
+  }
+
+  function toBytes(input) {
+    if (input instanceof Uint8Array) return input;
+    if (input instanceof ArrayBuffer) return new Uint8Array(input);
+    if (typeof ArrayBuffer !== 'undefined' && ArrayBuffer.isView && ArrayBuffer.isView(input)) {
+      return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+    }
+    if (typeof input === 'string') return encodeUtf8(input);
+    return new Uint8Array(0);
+  }
+
+  function dosDateTime(date) {
+    var d = date instanceof Date ? date : new Date();
+    var year = Math.max(1980, d.getFullYear());
+    return {
+      time: ((d.getHours() & 31) << 11) | ((d.getMinutes() & 63) << 5) | ((d.getSeconds() >> 1) & 31),
+      date: (((year - 1980) & 127) << 9) | (((d.getMonth() + 1) & 15) << 5) | (d.getDate() & 31)
+    };
+  }
+
+  function createZipBlob(entries, options) {
+    if (typeof Blob === 'undefined') throw new Error('Blob을 사용할 수 없는 환경입니다.');
+    if (!Array.isArray(entries) || entries.length === 0) throw new Error('ZIP에 넣을 파일이 없습니다.');
+    if (entries.length > 65535) throw new Error('ZIP에는 65,535개까지 넣을 수 있습니다.');
+    var opts = options || {};
+    var dt = dosDateTime(opts.date);
+    var used = {};
+    var localParts = [];
+    var centralParts = [];
+    var centralSize = 0;
+    var offset = 0;
+
+    function makeHeader(size) {
+      var u8 = new Uint8Array(size);
+      return { u8: u8, dv: new DataView(u8.buffer) };
+    }
+
+    for (var i = 0; i < entries.length; i++) {
+      var entry = entries[i] || {};
+      var name = ensureUniqueName(sanitizeFilename(entry.name || ('file-' + (i + 1)), 'file'), used, 120);
+      var nameBytes = encodeUtf8(name);
+      var data = toBytes(entry.bytes || entry.data || new Uint8Array(0));
+      var size = data.length;
+      if (size > 0xFFFFFFFE || offset > 0xFFFFFFFE) throw new Error('4GB를 넘는 ZIP은 지원하지 않습니다.');
+      var crc = crc32(data);
+
+      var lh = makeHeader(30);
+      lh.dv.setUint32(0, 0x04034B50, true);
+      lh.dv.setUint16(4, 20, true);
+      lh.dv.setUint16(6, 0x0800, true); // UTF-8 파일명
+      lh.dv.setUint16(8, 0, true); // method = store
+      lh.dv.setUint16(10, dt.time, true);
+      lh.dv.setUint16(12, dt.date, true);
+      lh.dv.setUint32(14, crc, true);
+      lh.dv.setUint32(18, size, true);
+      lh.dv.setUint32(22, size, true);
+      lh.dv.setUint16(26, nameBytes.length, true);
+      lh.dv.setUint16(28, 0, true);
+
+      var localHeader = new Uint8Array(30 + nameBytes.length);
+      localHeader.set(lh.u8.subarray(0, 30), 0);
+      localHeader.set(nameBytes, 30);
+      localParts.push(localHeader, data);
+      var localOffset = offset;
+      offset += 30 + nameBytes.length + size;
+
+      var ch = makeHeader(46);
+      ch.dv.setUint32(0, 0x02014B50, true);
+      ch.dv.setUint16(4, 20, true);
+      ch.dv.setUint16(6, 20, true);
+      ch.dv.setUint16(8, 0x0800, true);
+      ch.dv.setUint16(10, 0, true);
+      ch.dv.setUint16(12, dt.time, true);
+      ch.dv.setUint16(14, dt.date, true);
+      ch.dv.setUint32(16, crc, true);
+      ch.dv.setUint32(20, size, true);
+      ch.dv.setUint32(24, size, true);
+      ch.dv.setUint16(28, nameBytes.length, true);
+      ch.dv.setUint16(30, 0, true);
+      ch.dv.setUint16(32, 0, true);
+      ch.dv.setUint16(34, 0, true);
+      ch.dv.setUint16(36, 0, true);
+      ch.dv.setUint32(38, 0, true);
+      ch.dv.setUint32(42, localOffset, true);
+      var centralHeader = new Uint8Array(46 + nameBytes.length);
+      centralHeader.set(ch.u8.subarray(0, 46), 0);
+      centralHeader.set(nameBytes, 46);
+      centralParts.push(centralHeader);
+      centralSize += 46 + nameBytes.length;
+    }
+
+    var eocd = makeHeader(22);
+    eocd.dv.setUint32(0, 0x06054B50, true);
+    eocd.dv.setUint16(4, 0, true);
+    eocd.dv.setUint16(6, 0, true);
+    eocd.dv.setUint16(8, entries.length, true);
+    eocd.dv.setUint16(10, entries.length, true);
+    eocd.dv.setUint32(12, centralSize, true);
+    eocd.dv.setUint32(16, offset, true);
+    eocd.dv.setUint16(20, 0, true);
+
+    return new Blob(localParts.concat(centralParts, [eocd.u8]), { type: 'application/zip' });
+  }
+
   global.QRCore = {
     cleanLine: cleanLine,
     byteLength: byteLength,
@@ -501,6 +834,18 @@
     encodeQR: encodeQR,
     maxBytesFor: maxBytesFor,
     computePixelLayout: computePixelLayout,
+    classifyQRPayload: classifyQRPayload,
+    parseCsvLine: parseCsvLine,
+    looksLikeUrlInput: looksLikeUrlInput,
+    parseBulkInput: parseBulkInput,
+    ensureUniqueName: ensureUniqueName,
+    buildBulkFilename: buildBulkFilename,
+    crc32: crc32,
+    encodeUtf8: encodeUtf8,
+    toBytes: toBytes,
+    dosDateTime: dosDateTime,
+    createZipBlob: createZipBlob,
+    BULK_MAX_ITEMS: BULK_MAX_ITEMS,
     ECC_LEVELS: ECC_LEVELS
   };
 })(typeof window !== 'undefined' ? window : this);
